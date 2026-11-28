@@ -31,6 +31,12 @@ describe('toAppEvent', () => {
     expect(toAppEvent(ev({ sysEvent: { eventType: OsEventTypeList.FOREGROUND_EXIT_EVENT } as never }))).toEqual({ kind: 'background' })
   })
 
+  it('unknown event types are dropped, not treated as taps', () => {
+    expect(toAppEvent(ev({ textEvent: { eventType: 42 } as never }))).toBeNull()
+    expect(toAppEvent(ev({ listEvent: { eventType: 'WHATEVER' } as never }))).toBeNull()
+    expect(toAppEvent(ev({ sysEvent: { eventType: 99 } as never }))).toBeNull()
+  })
+
   it('long press is unused', () => {
     expect(toAppEvent(ev({ sysEvent: { eventType: OsEventTypeList.LONG_PRESS_EVENT } as never }))).toBeNull()
     expect(toAppEvent(ev({ sysEvent: { eventType: OsEventTypeList.LONG_PRESS_RELEASE_EVENT } as never }))).toBeNull()

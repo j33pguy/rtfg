@@ -17,6 +17,10 @@ describe('parsePack', () => {
     ['cmd too long', { ...testPack, categories: [{ ...testPack.categories[1], entries: [{ ...testPack.categories[1].entries[0], cmd: 'x'.repeat(61) }] }] }],
     ['4 ex lines', { ...testPack, categories: [{ ...testPack.categories[1], entries: [{ ...testPack.categories[1].entries[0], ex: ['a', 'b', 'c', 'd'] }] }] }],
     ['bad id', { ...testPack, categories: [{ ...testPack.categories[1], id: 'Bad Id' }] }],
+    ['leading space', { ...testPack, categories: [{ ...testPack.categories[1], entries: [{ ...testPack.categories[1].entries[0], say: ' hidden' }] }] }],
+    ['duplicate entry ids', { ...testPack, categories: [{ ...testPack.categories[1], entries: [testPack.categories[1].entries[0], testPack.categories[1].entries[0]] }] }],
+    ['duplicate category ids', { ...testPack, categories: [testPack.categories[1], testPack.categories[1]] }],
+    ['bad tag', { ...testPack, categories: [{ ...testPack.categories[1], entries: [{ ...testPack.categories[1].entries[0], tags: ['Has Space'] }] }] }],
   ])('rejects %s', (_, v) => {
     expect(parsePack(v)).toBeNull()
   })

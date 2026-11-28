@@ -3,7 +3,7 @@ title: SSH
 order: 60
 entries:
   - id: keygen
-    cmd: "ssh-keygen -t ed25519 -C '<user>@laptop'"
+    cmd: "ssh-keygen -t ed25519 -C '<user>@<host>'"
     say: "Make a new key pair in ~/.ssh. Set a passphrase; the agent remembers it."
     ex:
       - "-f ~/.ssh/id_work   pick a file name"

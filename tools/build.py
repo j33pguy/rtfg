@@ -32,8 +32,8 @@ EX_LINE_MAX = 48
 CARD_MAX = 399  # rendered card must be < 400 chars
 ENTRIES_MAX = 99  # keeps the "n/N" header short
 CATEGORIES_MAX = 20  # one Home list row each
-ID_RE = re.compile(r"^[a-z0-9-]+$")
-TAG_RE = re.compile(r"^[a-z0-9-]+$")
+ID_RE = re.compile(r"[a-z0-9-]+")  # used with fullmatch
+TAG_RE = re.compile(r"[a-z0-9-]+")
 
 CATEGORY_KEYS = {"id", "title", "order", "entries"}
 ENTRY_KEYS = {"id", "cmd", "say", "ex", "tags"}
@@ -43,16 +43,37 @@ ENTRY_REQUIRED = {"id", "cmd", "say", "tags"}
 IPV4_RE = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])")
 HOST_RE = re.compile(
     r"(?<![\w.-])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+"
-    r"(?:com|net|org|io|dev|co|us|uk|de|edu|gov|ai|app|sh|me|info|biz|xyz|cloud|local|lan|internal|corp|home))(?![\w-])",
+    r"(?:com|net|org|io|dev|co|us|uk|de|fr|ru|cn|jp|tv|edu|gov|ai|xyz|cloud|local|lan|internal|corp|home))(?![\w-])",
     re.IGNORECASE,
 )
+# Whatever follows "scheme://" or "user@" is a host, whatever its TLD. (vim "@a" / "10@a" is not.)
+URL_HOST_RE = re.compile(r"(?:://|(?<![\w.<>-])[A-Za-z_<][\w.<>-]*@)\[?([A-Za-z0-9.:-]+)")
+IPV6_RE = re.compile(r"(?<![\w:])((?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4})(?![\w:])", re.IGNORECASE)
+PLACEHOLDER_HOSTS = {"localhost"}
 ALLOWED_HOST_SUFFIXES = ("example.com", "example.net", "example.org")
-DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
+DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32")]
 ALLOWED_IPS = {"127.0.0.1", "0.0.0.0", "255.255.255.0", "255.255.255.255"}
 
 
 class ContentError(Exception):
     pass
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects duplicate mapping keys (PyYAML keeps the last one silently)."""
+
+
+def _unique_mapping(loader: UniqueKeyLoader, node: yaml.MappingNode, deep: bool = False) -> dict:
+    seen = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in seen:
+            raise yaml.constructor.ConstructorError(None, None, f"duplicate key {key!r}", key_node.start_mark)
+        seen.add(key)
+    return loader.construct_mapping(node, deep=deep)
+
+
+UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _unique_mapping)
 
 
 def render_card(cat_title: str, n: int, total: int, entry: dict) -> str:
@@ -79,9 +100,22 @@ def host_problems(text: str) -> list[str]:
         if ip in ALLOWED_IPS or addr.is_loopback or any(addr in n for n in DOC_NETS):
             continue
         problems.append(f"real-looking IP {ip!r} (use 192.0.2.x)")
-    for host in HOST_RE.findall(text):
+    for ip in IPV6_RE.findall(text):
+        try:
+            addr = ipaddress.ip_address(ip)
+        except ValueError:
+            continue  # e.g. a time like 12:30:00
+        if addr.is_loopback or addr.is_unspecified or any(addr in n for n in DOC_NETS):
+            continue
+        problems.append(f"real-looking IPv6 {ip!r} (use 2001:db8::/32)")
+    hosts = set(HOST_RE.findall(text))
+    for h in URL_HOST_RE.findall(text):
+        h = h.rstrip(".:").split(":")[0] if h.count(":") <= 1 else ""  # host[:port]; IPv6 handled above
+        if h and not IPV4_RE.fullmatch(h):
+            hosts.add(h)
+    for host in sorted(hosts):
         h = host.lower()
-        if h in ALLOWED_HOST_SUFFIXES or h.endswith(tuple("." + s for s in ALLOWED_HOST_SUFFIXES)):
+        if h in PLACEHOLDER_HOSTS or h in ALLOWED_HOST_SUFFIXES or h.endswith(tuple("." + s for s in ALLOWED_HOST_SUFFIXES)):
             continue
         problems.append(f"real-looking host {host!r} (use example.com)")
     return problems
@@ -113,7 +147,7 @@ def validate_entry(where: str, entry, errors: list[str]) -> None:
     if extra:
         errors.append(f"{where}: unknown keys {sorted(extra)}")
     eid = entry.get("id")
-    if not isinstance(eid, str) or not ID_RE.match(eid):
+    if not isinstance(eid, str) or not ID_RE.fullmatch(eid):
         errors.append(f"{where}: id {eid!r} must match [a-z0-9-]+")
     check_text(where, "cmd", entry.get("cmd"), CMD_MAX, errors)
     check_text(where, "say", entry.get("say"), SAY_MAX, errors)
@@ -127,7 +161,7 @@ def validate_entry(where: str, entry, errors: list[str]) -> None:
             for i, line in enumerate(ex):
                 check_text(where, f"ex[{i}]", line, EX_LINE_MAX, errors)
     tags = entry.get("tags")
-    if not isinstance(tags, list) or not tags or not all(isinstance(t, str) and TAG_RE.match(t) for t in tags):
+    if not isinstance(tags, list) or not tags or not all(isinstance(t, str) and TAG_RE.fullmatch(t) for t in tags):
         errors.append(f"{where}: tags must be a non-empty list of [a-z0-9-]+ strings")
 
 
@@ -143,7 +177,7 @@ def validate_category(path_name: str, data, errors: list[str]) -> None:
     if extra:
         errors.append(f"{where}: unknown keys {sorted(extra)}")
     cid = data.get("id")
-    if not isinstance(cid, str) or not ID_RE.match(cid):
+    if not isinstance(cid, str) or not ID_RE.fullmatch(cid):
         errors.append(f"{where}: id {cid!r} must match [a-z0-9-]+")
     elif Path(path_name).stem != cid:
         errors.append(f"{where}: id {cid!r} must match the file name")
@@ -183,7 +217,7 @@ def load_categories(content_dir: Path) -> list[dict]:
     categories = []
     for f in files:
         try:
-            data = yaml.safe_load(f.read_text(encoding="utf-8"))
+            data = yaml.load(f.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)  # noqa: S506 - safe loader subclass
         except (yaml.YAMLError, UnicodeDecodeError) as e:
             errors.append(f"{f.name}: cannot parse: {e}")
             continue

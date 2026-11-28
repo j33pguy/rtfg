@@ -7,6 +7,7 @@ import { Display } from './display'
 import { toAppEvent } from './input'
 import { CACHE_KEY, loadPack, parsePack, parsePackText, type LoadedPack, type Pack } from './pack'
 
+const START_ATTEMPTS = 3
 const statusEl = document.getElementById('status')
 
 function status(msg: string): void {
@@ -38,7 +39,11 @@ let logoBytes: number[] | null = null
 async function loadLogo(): Promise<number[]> {
   if (!logoBytes) {
     const res = await fetch(logoUrl)
-    logoBytes = Array.from(new Uint8Array(await res.arrayBuffer()))
+    if (!res.ok) throw new Error(`logo HTTP ${res.status}`)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    // PNG signature check: never cache or send something that is not the logo.
+    if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50) throw new Error('logo is not a PNG')
+    logoBytes = Array.from(bytes)
   }
   return logoBytes
 }
@@ -71,11 +76,20 @@ async function main(): Promise<void> {
 
   bridge.onEvenHubEvent((ev) => {
     const e = toAppEvent(ev)
-    if (e) void app.handle(e)
+    if (e) app.handle(e).catch(() => {}) // already logged by App
   })
 
   status(describe(initial))
-  await app.start()
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await app.start()
+      break
+    } catch (e) {
+      if (attempt >= START_ATTEMPTS) throw e
+      log(`first draw failed (attempt ${attempt}): ${String(e)}`)
+      await new Promise((r) => setTimeout(r, 1000 * attempt))
+    }
+  }
   await app.update()
 }
 

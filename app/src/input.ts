@@ -8,11 +8,13 @@ import type { Input } from './nav'
 export type AppEvent = Input | { readonly kind: 'foreground' } | { readonly kind: 'background' }
 
 // CLICK_EVENT is 0 and zero values are omitted on the wire, so a missing type means a tap.
-function typeOf(raw: unknown): OsEventTypeList {
-  return OsEventTypeList.fromJson(raw ?? OsEventTypeList.CLICK_EVENT) ?? OsEventTypeList.CLICK_EVENT
+// A type we do not recognise is dropped, never guessed as a tap.
+function typeOf(raw: unknown): OsEventTypeList | undefined {
+  if (raw === undefined || raw === null) return OsEventTypeList.CLICK_EVENT
+  return OsEventTypeList.fromJson(raw)
 }
 
-function gesture(t: OsEventTypeList, index?: number): AppEvent | null {
+function gesture(t: OsEventTypeList | undefined, index?: number): AppEvent | null {
   switch (t) {
     case OsEventTypeList.CLICK_EVENT:
       return { kind: 'tap', index }

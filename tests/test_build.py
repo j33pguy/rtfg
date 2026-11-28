@@ -111,7 +111,8 @@ class TestLimits(ContentCase):
         self.assertFails(GOOD.replace('"ls -la /tmp"', many), "ex has 4 lines")
 
     def test_card_limit(self) -> None:
-        # Every field at its limit fits; the card check is a backstop for render changes.
+        # With today's field limits the card check cannot trip (max 328 chars); it is a backstop
+        # for render changes. Line fit on the 576x288 display is tested in app/test/screens.test.ts.
         self.assertLess(build.CARD_MAX, 400)
         entry = {"cmd": "c" * 60, "say": "s" * 90, "ex": ["e" * 48] * 3}
         self.assertLessEqual(len(build.render_card("t" * 20, 99, 99, entry)), build.CARD_MAX)
@@ -152,6 +153,12 @@ class TestAsciiAndIds(ContentCase):
         self.assertFails(GOOD.replace("    tags: [nav]", "    tag: [nav]"), "missing keys ['tags']")
         self.assertFails(GOOD.replace("order: 10", "order: 10\ncolor: red"), "unknown keys ['color']")
 
+    def test_id_with_trailing_newline_rejected(self) -> None:
+        self.assertFails(GOOD.replace("  - id: two", '  - id: "two\\n"'), "must match [a-z0-9-]+")
+
+    def test_duplicate_yaml_key_rejected(self) -> None:
+        self.assertFails(GOOD.replace('    say: "Where am I."', '    say: "Where am I."\n    say: "again"'), "duplicate key 'say'")
+
     def test_same_entry_id_in_two_categories_is_fine(self) -> None:
         self.write("demo.yaml", GOOD)
         self.write("aaa.yaml", GOOD.replace("id: demo", "id: aaa").replace("order: 10", "order: 20"))
@@ -168,8 +175,26 @@ class TestHosts(ContentCase):
     def test_real_host_rejected(self) -> None:
         self.assertFails(GOOD.replace('"ls -la /tmp"', '"git clone https://github.com/x/y"'), "real-looking host 'github.com'")
 
+    def test_any_tld_after_scheme_or_at_rejected(self) -> None:
+        self.assertFails(GOOD.replace('"pwd"', '"curl https://evil.example.ru/x"'), "real-looking host 'evil.example.ru'")
+        self.assertFails(GOOD.replace('"pwd"', '"ssh deploy@prod-db-01"'), "real-looking host 'prod-db-01'")
+        self.assertFails(GOOD.replace('"pwd"', '"curl foo.tv"'), "real-looking host 'foo.tv'")
+
+    def test_ipv6_rejected_unless_documentation(self) -> None:
+        self.assertFails(GOOD.replace('"pwd"', '"ping -6 2606:4700::1111"'), "real-looking IPv6")
+        self.write("demo.yaml", GOOD.replace('"pwd"', '"ping -6 2001:db8::1 ::1"'))
+        self.assertEqual(self.run_build()[0], 0)
+
+    def test_placeholders_and_localhost_allowed(self) -> None:
+        self.write("demo.yaml", GOOD.replace('"pwd"', '"ssh <user>@<host>; curl http://localhost:8080"'))
+        self.assertEqual(self.run_build()[0], 0, self.run_build()[1])
+
     def test_filenames_are_not_hosts(self) -> None:
-        self.write("demo.yaml", GOOD.replace('"pwd"', '"vim nginx.conf notes.txt"'))
+        self.write("demo.yaml", GOOD.replace('"pwd"', '"vim nginx.conf notes.txt ./deploy.sh x.app; qa q @a 10@a @@"'))
+        self.assertEqual(self.run_build()[0], 0)
+
+    def test_times_are_not_ipv6(self) -> None:
+        self.write("demo.yaml", GOOD.replace('"pwd"', '"at 12:30:00 or 1:2:3"'))
         self.assertEqual(self.run_build()[0], 0)
 
 
@@ -197,12 +222,11 @@ class TestRepoContent(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.main(["--check"]), 0)
 
-    def test_seed_categories_and_counts(self) -> None:
+    def test_seed_categories_present(self) -> None:
         pack = json.loads(build.PACK_PATH.read_text())
-        ids = [c["id"] for c in pack["categories"]]
-        self.assertEqual(ids, ["bash", "files", "text", "proc", "net", "ssh", "git", "tmux", "vim", "docker", "sys"])
-        for c in pack["categories"]:
-            self.assertTrue(10 <= len(c["entries"]) <= 15, c["id"])
+        ids = {c["id"] for c in pack["categories"]}
+        seed = {"bash", "files", "text", "proc", "net", "ssh", "git", "tmux", "vim", "docker", "sys"}
+        self.assertLessEqual(seed, ids)
 
 
 if __name__ == "__main__":

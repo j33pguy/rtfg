@@ -39,7 +39,7 @@ const ID_RE = /^[a-z0-9-]+$/
 const PRINTABLE_ASCII_RE = /^[\x20-\x7e]*$/
 
 function isText(v: unknown, max: number): v is string {
-  return typeof v === 'string' && v.length > 0 && v.length <= max && PRINTABLE_ASCII_RE.test(v)
+  return typeof v === 'string' && v.length > 0 && v.length <= max && PRINTABLE_ASCII_RE.test(v) && v.trim() === v
 }
 
 function isEntry(v: unknown): v is Entry {
@@ -51,7 +51,7 @@ function isEntry(v: unknown): v is Entry {
     if (!Array.isArray(e.ex) || e.ex.length === 0 || e.ex.length > LIMITS.exLines) return false
     if (!e.ex.every((l) => isText(l, LIMITS.exLine))) return false
   }
-  return Array.isArray(e.tags) && e.tags.every((t) => typeof t === 'string')
+  return Array.isArray(e.tags) && e.tags.length > 0 && e.tags.every((t) => typeof t === 'string' && ID_RE.test(t))
 }
 
 function isCategory(v: unknown): v is Category {
@@ -65,7 +65,8 @@ function isCategory(v: unknown): v is Category {
     Array.isArray(c.entries) &&
     c.entries.length > 0 &&
     c.entries.length <= LIMITS.entries &&
-    c.entries.every(isEntry)
+    c.entries.every(isEntry) &&
+    new Set(c.entries.map((e) => (e as Entry).id)).size === c.entries.length
   )
 }
 
@@ -77,6 +78,7 @@ export function parsePack(v: unknown): Pack | null {
   if (typeof p.version !== 'string' || !/^[0-9a-f]{8}$/.test(p.version)) return null
   if (!Array.isArray(p.categories) || p.categories.length === 0 || p.categories.length > LIMITS.categories) return null
   if (!p.categories.every(isCategory)) return null
+  if (new Set(p.categories.map((c) => (c as Category).id)).size !== p.categories.length) return null
   return v as Pack
 }
 

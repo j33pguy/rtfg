@@ -45,8 +45,9 @@ export class App {
   update(): Promise<void> {
     return this.refresh()
       .then((next) => this.serial(async () => {
-        if (!shouldReplace(this.loaded, next)) return
-        this.pending = next
+        if (!shouldReplace(this.pending ?? this.loaded, next)) return
+        // The latest fetch matches what is showing: drop any older held pack.
+        this.pending = shouldReplace(this.loaded, next) ? next : null
         if (this.state.screen === 'home') await this.applyPending()
       }))
       .catch((e) => this.log(`refresh failed: ${String(e)}`))
@@ -87,7 +88,16 @@ export class App {
     await this.render(false)
   }
 
-  private render(force: boolean): Promise<void> {
-    return this.display.show(screenFor(this.loaded, this.state), force)
+  /**
+   * Draws the current state. On failure it tries once more with a full rebuild, so what the
+   * glasses show matches `state` again before the next tap is interpreted against it.
+   */
+  private async render(force: boolean): Promise<void> {
+    try {
+      await this.display.show(screenFor(this.loaded, this.state), force)
+    } catch (e) {
+      this.log(`render failed, retrying: ${String(e)}`)
+      await this.display.show(screenFor(this.loaded, this.state), true)
+    }
   }
 }

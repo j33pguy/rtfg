@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "8f994340",
+ "version": "4749a8ef",
  "categories": [
   {
    "id": "bash",
@@ -866,7 +866,7 @@
    "entries": [
     {
      "id": "keygen",
-     "cmd": "ssh-keygen -t ed25519 -C '<user>@laptop'",
+     "cmd": "ssh-keygen -t ed25519 -C '<user>@<host>'",
      "say": "Make a new key pair in ~/.ssh. Set a passphrase; the agent remembers it.",
      "ex": [
       "-f ~/.ssh/id_work   pick a file name",

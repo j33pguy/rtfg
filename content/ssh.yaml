@@ -1,0 +1,89 @@
+id: ssh
+title: SSH
+order: 60
+entries:
+  - id: keygen
+    cmd: "ssh-keygen -t ed25519 -C '<user>@laptop'"
+    say: "Make a new key pair in ~/.ssh. Set a passphrase; the agent remembers it."
+    ex:
+      - "-f ~/.ssh/id_work   pick a file name"
+      - "ssh-keygen -p   change a passphrase"
+    tags: [keys]
+  - id: copy-id
+    cmd: "ssh-copy-id <user>@<host>"
+    say: "Append your public key to the remote authorized_keys. Last password prompt."
+    ex:
+      - "-i ~/.ssh/id_ed25519.pub   pick the key"
+    tags: [keys, setup]
+  - id: config
+    cmd: "~/.ssh/config"
+    say: "Per-host settings so 'ssh web' does the right thing. First match wins."
+    ex:
+      - "Host web"
+      - "HostName web.example.com"
+      - "User <user>"
+    tags: [config]
+  - id: agent
+    cmd: "eval \"$(ssh-agent -s)\"; ssh-add"
+    say: "Start an agent and load your key, so you type the passphrase once."
+    ex:
+      - "ssh-add -l   list loaded keys"
+      - "ssh -A <host>   forward agent; trust it"
+    tags: [keys, agent]
+  - id: run-remote
+    cmd: "ssh <host> 'uptime; df -h /'"
+    say: "Run a command remotely and come straight back. Quote it so your shell keeps out."
+    ex:
+      - "ssh -t <host> top   needs a terminal"
+    tags: [remote]
+  - id: local-forward
+    cmd: "ssh -L 8080:localhost:80 <host>"
+    say: "Local port 8080 tunnels to port 80 as seen from the remote host."
+    ex:
+      - "Then browse http://localhost:8080"
+      - "-N  tunnel only, no shell"
+    tags: [tunnel, forward]
+  - id: remote-forward
+    cmd: "ssh -R 9000:localhost:3000 <host>"
+    say: "Remote port 9000 tunnels back to port 3000 on your machine."
+    ex:
+      - "Remote binds to localhost unless the"
+      - "server sets GatewayPorts"
+    tags: [tunnel, forward]
+  - id: socks
+    cmd: "ssh -D 1080 -N <host>"
+    say: "SOCKS proxy on local port 1080; traffic exits from the remote host."
+    ex:
+      - "curl --socks5-hostname localhost:1080 <url>"
+    tags: [tunnel, proxy]
+  - id: jump
+    cmd: "ssh -J <user>@bastion.example.com <host>"
+    say: "Hop through a jump host to reach an internal one, all in one command."
+    ex:
+      - "In config:  ProxyJump bastion"
+    tags: [jump, bastion]
+  - id: scp
+    cmd: "scp <file> <host>:/tmp/"
+    say: "Copy a file to a remote dir. Swap the order to pull. -r for directories."
+    ex:
+      - "scp <host>:/var/log/app.log ."
+      - "scp -r dir/ <host>:~/"
+      - "rsync -avz is better for big jobs"
+    tags: [copy, remote]
+  - id: escape
+    cmd: "Enter  then  ~."
+    say: "Kill a frozen SSH session from your end. Enter ~? lists other escapes."
+    tags: [keys, recovery]
+  - id: verbose
+    cmd: "ssh -v <host>"
+    say: "Show what ssh is trying: keys offered, auth methods, config used. -vvv for more."
+    ex:
+      - "ssh -G <host>   print effective config"
+    tags: [debug]
+  - id: key-perms
+    cmd: "chmod 700 ~/.ssh; chmod 600 ~/.ssh/id_*"
+    say: "SSH ignores private keys other users can read. Lock them down."
+    ex:
+      - "chmod 644 ~/.ssh/*.pub"
+      - "chmod 600 ~/.ssh/authorized_keys"
+    tags: [keys, permissions]

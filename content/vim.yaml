@@ -1,0 +1,89 @@
+id: vim
+title: Vim
+order: 90
+entries:
+  - id: quit
+    cmd: ":wq  /  :q!  /  ZZ"
+    say: "Save and quit, quit without saving, or save-and-quit in two keys. You're free."
+    ex:
+      - "Esc first if you are in insert mode"
+      - ":w !sudo tee %   save as root (classic vim)"
+    tags: [basics, files]
+  - id: motions
+    cmd: "w b e  0 ^ $  gg G"
+    say: "Word forward/back/end, line start/first char/end, file top/bottom."
+    ex:
+      - "42G   go to line 42"
+      - "%     jump to matching bracket"
+      - "fx    jump to next x on the line"
+    tags: [motion]
+  - id: delete-yank
+    cmd: "dd  yy  p  P"
+    say: "Delete (cut) line, yank (copy) line, paste after or before the cursor."
+    ex:
+      - "3dd   cut 3 lines   dw  cut a word"
+      - "x     delete the char under cursor"
+    tags: [edit]
+  - id: change-inner
+    cmd: "ciw  ci\"  ci(  dit"
+    say: "Change inside word, quotes, parens; delete inside an HTML tag."
+    ex:
+      - "a instead of i includes the delimiters"
+      - "yi{   copy inside braces"
+    tags: [edit, text-objects]
+  - id: undo-repeat
+    cmd: "u  Ctrl-r  ."
+    say: "Undo, redo, and repeat the last change. The dot is the real power tool."
+    tags: [edit, undo]
+  - id: search
+    cmd: "/pattern  n  N  *"
+    say: "Search forward, next, previous; * searches the word under the cursor."
+    ex:
+      - "?pattern   search backward"
+      - ":noh   clear the highlight"
+    tags: [search]
+  - id: substitute
+    cmd: ":%s/old/new/gc"
+    say: "Replace across the file, every match per line, confirm each one."
+    ex:
+      - ":s/a/b/   current line only"
+      - ":'<,'>s/a/b/g   in the visual selection"
+    tags: [search, replace]
+  - id: visual
+    cmd: "v  V  Ctrl-v"
+    say: "Select by character, by line, or as a block. Then d, y, >, or c."
+    ex:
+      - "Ctrl-v, select, I#, Esc  comment block"
+    tags: [visual, select]
+  - id: macros
+    cmd: "qa ... q   @a   @@"
+    say: "Record keys into register a, replay it, replay the last macro again."
+    ex:
+      - "10@a   run macro a ten times"
+    tags: [macros]
+  - id: registers
+    cmd: "\"ayy  \"ap  :reg"
+    say: "Yank into register a, paste from a, list all registers."
+    ex:
+      - "\"+y   copy to system clipboard"
+      - "\"0p   paste the last yank, not delete"
+    tags: [registers, copy]
+  - id: splits
+    cmd: ":sp  :vs  Ctrl-w w"
+    say: "Horizontal split, vertical split, cycle windows. Ctrl-w h/j/k/l to move."
+    ex:
+      - ":vs other.txt   open a file in a split"
+      - "Ctrl-w q   close a window"
+    tags: [windows]
+  - id: buffers
+    cmd: ":e <file>  :ls  :b <n>"
+    say: "Open a file, list open buffers, switch to buffer n."
+    ex:
+      - ":bn / :bp   next / previous buffer"
+    tags: [files, buffers]
+  - id: indent
+    cmd: ">>  <<  gg=G"
+    say: "Indent or outdent a line; reindent the whole file."
+    ex:
+      - ":set paste   before pasting into insert"
+    tags: [edit, format]

@@ -1,0 +1,96 @@
+id: text
+title: Text
+order: 30
+entries:
+  - id: grep-recursive
+    cmd: "grep -rn 'pattern' ."
+    say: "Search every file under here; show file name and line number for each hit."
+    ex:
+      - "-i ignore case   -w whole word"
+      - "-l only file names   -C2 two lines context"
+      - "--include='*.py'  limit file types"
+    tags: [grep, search]
+  - id: grep-invert
+    cmd: "grep -v '^#' <file>"
+    say: "Show lines that do NOT match. Here: drop comment lines."
+    ex:
+      - "grep -c 'ERROR' app.log   count matches"
+      - "grep -E 'warn|error' app.log   regex OR"
+    tags: [grep, filter]
+  - id: sed-replace
+    cmd: "sed -i 's/old/new/g' <file>"
+    say: "Replace text in place. macOS sed wants -i '' instead of -i."
+    ex:
+      - "sed -i.bak 's/a/b/g' f   keep a backup"
+      - "sed -n '10,20p' f   print lines 10-20"
+      - "sed '/^$/d' f   drop blank lines"
+    tags: [sed, edit]
+  - id: awk-column
+    cmd: "awk '{print $1, $3}' <file>"
+    say: "Print columns 1 and 3, splitting on whitespace. $NF is the last column."
+    ex:
+      - "awk -F: '{print $1}' /etc/passwd"
+      - "awk '$3 > 100' data.txt   filter rows"
+    tags: [awk, columns]
+  - id: awk-sum
+    cmd: "awk '{s += $2} END {print s}' <file>"
+    say: "Sum column 2. awk is a calculator that went to grad school."
+    tags: [awk, math]
+  - id: cut
+    cmd: "cut -d, -f2,4 data.csv"
+    say: "Pull fields 2 and 4 using comma as the delimiter. Breaks on quoted commas."
+    ex:
+      - "cut -c1-10 <file>   first 10 chars"
+    tags: [columns, csv]
+  - id: count-uniq
+    cmd: "sort | uniq -c | sort -rn"
+    say: "Count duplicate lines, most common first. uniq only sees adjacent lines."
+    ex:
+      - "awk '{print $1}' access.log |"
+      - "sort | uniq -c | sort -rn | head"
+    tags: [sort, count]
+  - id: wc
+    cmd: "wc -l <file>"
+    say: "Count lines. -w words, -c bytes. Pipe into it to count anything."
+    ex:
+      - "ls | wc -l   entries in this dir"
+    tags: [count]
+  - id: tr
+    cmd: "tr 'a-z' 'A-Z'"
+    say: "Translate characters on stdin. -d deletes, -s squeezes repeats."
+    ex:
+      - "tr -d '\\r' < win.txt > unix.txt"
+      - "tr -s ' ' < f   collapse spaces"
+    tags: [convert]
+  - id: xargs
+    cmd: "find . -name '*.log' -print0 | xargs -0 gzip"
+    say: "Turn input lines into arguments. -print0 and -0 keep odd file names safe."
+    ex:
+      - "xargs -n1   one arg per command"
+      - "xargs -P4   run 4 at once"
+    tags: [xargs, pipes]
+  - id: jq-filter
+    cmd: "jq '.items[].name' data.json"
+    say: "Pull fields out of JSON. -r prints raw strings without the quotes."
+    ex:
+      - "jq . f.json   pretty-print"
+      - "jq '.[] | select(.age > 30)' f.json"
+      - "jq -r '.id' f.json"
+    tags: [json, jq]
+  - id: tail-follow
+    cmd: "tail -f app.log"
+    say: "Watch a file grow live. Ctrl-c to stop. -F survives log rotation."
+    ex:
+      - "tail -n 50 app.log   last 50 lines"
+      - "head -n 5 app.log    first 5 lines"
+    tags: [logs, view]
+  - id: diff
+    cmd: "diff -u old.txt new.txt"
+    say: "Unified diff of two files, the same format git and patch use."
+    ex:
+      - "diff -r dirA/ dirB/   compare trees"
+    tags: [compare]
+  - id: column
+    cmd: "column -t -s, data.csv"
+    say: "Line up delimited text into a readable table. Good after cut or awk."
+    tags: [format, csv]

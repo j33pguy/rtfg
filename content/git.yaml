@@ -1,0 +1,98 @@
+id: git
+title: Git
+order: 70
+entries:
+  - id: status
+    cmd: "git status -sb"
+    say: "Short status with branch and ahead/behind counts."
+    tags: [status]
+  - id: log-graph
+    cmd: "git log --oneline --graph --all"
+    say: "Compact history of every branch as an ASCII graph."
+    ex:
+      - "git log -p <file>   history with diffs"
+      - "git log -S 'text'   commits adding/removing it"
+    tags: [history, log]
+  - id: diff-staged
+    cmd: "git diff --staged"
+    say: "Show what is staged for the next commit. Plain git diff shows unstaged."
+    ex:
+      - "git diff main...HEAD   since branching"
+    tags: [diff]
+  - id: add-patch
+    cmd: "git add -p"
+    say: "Stage changes hunk by hunk: y yes, n no, s split, q quit."
+    tags: [stage]
+  - id: amend
+    cmd: "git commit --amend --no-edit"
+    say: "Fold staged changes into the last commit. Rewrites it; avoid if already pushed."
+    ex:
+      - "git commit --amend   edit the message too"
+    tags: [commit, rewrite]
+  - id: stash
+    cmd: "git stash push -m 'wip'"
+    say: "Shelve uncommitted changes; pop brings them back. -u includes untracked files."
+    ex:
+      - "git stash list"
+      - "git stash pop"
+    tags: [stash]
+  - id: restore
+    cmd: "git restore <file>"
+    say: "Discard unstaged edits to a file. Gone for good, no stash, no undo."
+    ex:
+      - "git restore --staged <file>   unstage"
+      - "git restore -s HEAD~1 <file>   old version"
+    tags: [undo, danger]
+  - id: switch
+    cmd: "git switch -c <branch>"
+    say: "Create a branch and switch to it. Drop -c to switch to an existing one."
+    ex:
+      - "git switch -   back to the previous branch"
+    tags: [branch]
+  - id: rebase-i
+    cmd: "git rebase -i HEAD~3"
+    say: "Reorder, squash, or reword the last 3 commits. Rewrites history."
+    ex:
+      - "pick / squash / fixup / reword / drop"
+      - "git rebase --abort   get out"
+    tags: [rebase, rewrite]
+  - id: reset-hard
+    cmd: "git reset --hard origin/main"
+    say: "Make the branch match the remote exactly. Destroys local commits and edits."
+    ex:
+      - "git fetch first"
+      - "git reset --soft HEAD~1   undo commit only"
+    tags: [undo, danger]
+  - id: reflog
+    cmd: "git reflog"
+    say: "Every place HEAD has been. The way back after a bad reset or rebase."
+    ex:
+      - "git reset --hard HEAD@{2}"
+    tags: [undo, recovery]
+  - id: bisect
+    cmd: "git bisect start; git bisect bad"
+    say: "Binary search history for the commit that broke things."
+    ex:
+      - "git bisect good <old-sha>"
+      - "test, then mark good or bad, repeat"
+      - "git bisect reset   when done"
+    tags: [debug, history]
+  - id: worktree
+    cmd: "git worktree add ../hotfix <branch>"
+    say: "Check out another branch in a second directory. No stash shuffle needed."
+    ex:
+      - "git worktree list"
+      - "git worktree remove ../hotfix"
+    tags: [branch, worktree]
+  - id: remote
+    cmd: "git remote -v"
+    say: "List remotes and their URLs."
+    ex:
+      - "git remote add origin \\"
+      - "https://example.com/<user>/<repo>.git"
+      - "git push -u origin <branch>"
+    tags: [remote]
+  - id: blame
+    cmd: "git blame -L 10,20 <file>"
+    say: "Who last touched lines 10-20, and in which commit. Assign blame responsibly."
+    tags: [history]

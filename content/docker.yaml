@@ -1,0 +1,88 @@
+id: docker
+title: Docker
+order: 100
+entries:
+  - id: run-it
+    cmd: "docker run -it --rm ubuntu bash"
+    say: "Throwaway interactive container; --rm deletes it when you exit."
+    ex:
+      - "-v \"$PWD\":/work -w /work   mount here"
+    tags: [run]
+  - id: run-detached
+    cmd: "docker run -d --name web -p 8080:80 nginx"
+    say: "Run in the background, named, host port 8080 to container port 80."
+    ex:
+      - "-e KEY=value   set an env var"
+      - "--restart unless-stopped"
+    tags: [run, ports]
+  - id: ps
+    cmd: "docker ps -a"
+    say: "All containers, including stopped ones. Drop -a for running only."
+    ex:
+      - "docker ps --format '{{.Names}} {{.Status}}'"
+    tags: [list]
+  - id: logs
+    cmd: "docker logs -f --tail 100 <container>"
+    say: "Follow a container's output, starting from the last 100 lines."
+    ex:
+      - "--since 10m   just the last ten minutes"
+    tags: [logs, debug]
+  - id: exec
+    cmd: "docker exec -it <container> sh"
+    say: "Shell into a running container. Use bash if the image has it."
+    ex:
+      - "docker exec <container> env"
+    tags: [debug, shell]
+  - id: build
+    cmd: "docker build -t app:dev ."
+    say: "Build an image from the Dockerfile here, tagged app:dev."
+    ex:
+      - "-f Dockerfile.prod   another file"
+      - "--no-cache   rebuild every layer"
+    tags: [build, images]
+  - id: images
+    cmd: "docker images"
+    say: "List local images with tags and sizes."
+    ex:
+      - "docker rmi <image>   remove one"
+      - "docker image prune   drop dangling ones"
+    tags: [images, list]
+  - id: stop-rm
+    cmd: "docker stop <container> && docker rm <container>"
+    say: "Stop gracefully, then remove it. Its writable layer goes; named volumes stay."
+    ex:
+      - "docker rm -f <container>   both at once"
+    tags: [lifecycle]
+  - id: compose-up
+    cmd: "docker compose up -d"
+    say: "Start everything in compose.yaml in the background. Rebuild with --build."
+    ex:
+      - "docker compose ps"
+      - "docker compose logs -f <service>"
+    tags: [compose]
+  - id: compose-down
+    cmd: "docker compose down"
+    say: "Stop and remove the stack's containers and networks. -v also deletes volumes."
+    tags: [compose, danger]
+  - id: inspect
+    cmd: "docker inspect <container>"
+    say: "Full JSON config and state: mounts, IPs, env, restart policy."
+    ex:
+      - "docker inspect -f '{{.State.Status}}' <c>"
+    tags: [debug, info]
+  - id: cp
+    cmd: "docker cp <container>:/app/log.txt ."
+    say: "Copy files between a container and the host, either direction."
+    tags: [files]
+  - id: stats
+    cmd: "docker stats"
+    say: "Live CPU, memory, network, and disk use per container."
+    ex:
+      - "docker system df   disk used by docker"
+    tags: [monitor]
+  - id: prune
+    cmd: "docker system prune"
+    say: "Delete stopped containers, unused networks, dangling images. -a --volumes nukes more."
+    ex:
+      - "Read the prompt before typing y"
+    tags: [cleanup, danger]

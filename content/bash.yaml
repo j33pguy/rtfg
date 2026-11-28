@@ -1,0 +1,96 @@
+id: bash
+title: Bash
+order: 10
+entries:
+  - id: reverse-search
+    cmd: "Ctrl-r"
+    say: "Search history backwards as you type; Ctrl-r again jumps to the next older match."
+    ex:
+      - "Ctrl-r ssh  then Enter to run it"
+      - "Ctrl-g bails out with the line untouched"
+    tags: [history, keys]
+  - id: bang-bang
+    cmd: "sudo !!"
+    say: "Rerun the previous command with sudo. For when the shell reminds you who's boss."
+    ex:
+      - "!!      whole last command"
+      - "!git    last command starting with git"
+    tags: [history, expansion]
+  - id: last-arg
+    cmd: "Alt-.  or  !$"
+    say: "Insert the last argument of the previous command. Alt-. repeats to go further back."
+    ex:
+      - "mkdir -p build/out"
+      - "cd !$"
+    tags: [history, keys, expansion]
+  - id: line-keys
+    cmd: "Ctrl-a / Ctrl-e / Ctrl-w / Ctrl-u"
+    say: "Jump to line start / end, delete word before cursor, delete to line start."
+    ex:
+      - "Ctrl-k  delete to end of line"
+      - "Ctrl-y  paste what you just deleted"
+      - "Alt-b / Alt-f  back / forward one word"
+    tags: [keys, editing]
+  - id: edit-in-editor
+    cmd: "Ctrl-x Ctrl-e"
+    say: "Open the current command line in $EDITOR; save and quit to run it."
+    ex:
+      - "fc  does the same for the last command"
+    tags: [keys, editing]
+  - id: brace-expansion
+    cmd: "cp app.conf{,.bak}"
+    say: "Brace expansion: becomes cp app.conf app.conf.bak. Cheap backup before editing."
+    ex:
+      - "mkdir -p src/{lib,bin,test}"
+      - "echo {1..5}   ->  1 2 3 4 5"
+    tags: [expansion]
+  - id: strict-mode
+    cmd: "set -euo pipefail"
+    say: "Script safety: exit on error, error on unset vars, fail a pipe if any stage fails."
+    ex:
+      - "Put it right after the shebang line"
+      - "set -x  traces each command as it runs"
+    tags: [scripting]
+  - id: redirect-both
+    cmd: "cmd > out.log 2>&1"
+    say: "Send stdout and stderr to one file. Order matters: 2>&1 goes after the > file."
+    ex:
+      - "cmd &> out.log      bash shorthand"
+      - "cmd 2>/dev/null     hide errors only"
+      - "cmd | tee out.log   see it and save it"
+    tags: [redirection]
+  - id: for-loop
+    cmd: "for f in *.log; do gzip \"$f\"; done"
+    say: "Loop over files matching a glob. Quote \"$f\" so names with spaces survive."
+    ex:
+      - "for i in {1..3}; do echo $i; done"
+    tags: [scripting, loops]
+  - id: while-read
+    cmd: "while IFS= read -r line; do ...; done < file"
+    say: "Read a file line by line without mangling spaces or backslashes."
+    ex:
+      - "while IFS= read -r h; do"
+      - "ping -c1 \"$h\"; done < hosts.txt"
+    tags: [scripting, loops]
+  - id: param-default
+    cmd: "${VAR:-default}"
+    say: "Use VAR if set and non-empty, else the default. := also assigns it."
+    ex:
+      - "port=${PORT:-8080}"
+      - "${VAR:?missing}  abort with a message"
+    tags: [expansion, scripting]
+  - id: strip-parts
+    cmd: "${f%.txt}  ${f##*/}  ${f%/*}"
+    say: "Trim text from a variable: drop a suffix, keep basename, keep dirname."
+    ex:
+      - "f=/tmp/notes.txt"
+      - "${f%.txt} -> /tmp/notes  ${f##*/} -> notes.txt"
+    tags: [expansion, scripting]
+  - id: heredoc
+    cmd: "cat <<'EOF' > file"
+    say: "Write multiple lines to a file. Quoting 'EOF' stops $var expansion inside."
+    ex:
+      - "cat <<'EOF' > hello.txt"
+      - "hi $USER"
+      - "EOF"
+    tags: [redirection, scripting]

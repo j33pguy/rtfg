@@ -1,0 +1,1847 @@
+{
+ "schema": 1,
+ "version": "4749a8ef",
+ "categories": [
+  {
+   "id": "bash",
+   "title": "Bash",
+   "order": 10,
+   "entries": [
+    {
+     "id": "reverse-search",
+     "cmd": "Ctrl-r",
+     "say": "Search history backwards as you type; Ctrl-r again jumps to the next older match.",
+     "ex": [
+      "Ctrl-r ssh  then Enter to run it",
+      "Ctrl-g bails out with the line untouched"
+     ],
+     "tags": [
+      "history",
+      "keys"
+     ]
+    },
+    {
+     "id": "bang-bang",
+     "cmd": "sudo !!",
+     "say": "Rerun the previous command with sudo. For when the shell reminds you who's boss.",
+     "ex": [
+      "!!      whole last command",
+      "!git    last command starting with git"
+     ],
+     "tags": [
+      "history",
+      "expansion"
+     ]
+    },
+    {
+     "id": "last-arg",
+     "cmd": "Alt-.  or  !$",
+     "say": "Insert the last argument of the previous command. Alt-. repeats to go further back.",
+     "ex": [
+      "mkdir -p build/out",
+      "cd !$"
+     ],
+     "tags": [
+      "history",
+      "keys",
+      "expansion"
+     ]
+    },
+    {
+     "id": "line-keys",
+     "cmd": "Ctrl-a / Ctrl-e / Ctrl-w / Ctrl-u",
+     "say": "Jump to line start / end, delete word before cursor, delete to line start.",
+     "ex": [
+      "Ctrl-k  delete to end of line",
+      "Ctrl-y  paste what you just deleted",
+      "Alt-b / Alt-f  back / forward one word"
+     ],
+     "tags": [
+      "keys",
+      "editing"
+     ]
+    },
+    {
+     "id": "edit-in-editor",
+     "cmd": "Ctrl-x Ctrl-e",
+     "say": "Open the current command line in $EDITOR; save and quit to run it.",
+     "ex": [
+      "fc  does the same for the last command"
+     ],
+     "tags": [
+      "keys",
+      "editing"
+     ]
+    },
+    {
+     "id": "brace-expansion",
+     "cmd": "cp app.conf{,.bak}",
+     "say": "Brace expansion: becomes cp app.conf app.conf.bak. Cheap backup before editing.",
+     "ex": [
+      "mkdir -p src/{lib,bin,test}",
+      "echo {1..5}   ->  1 2 3 4 5"
+     ],
+     "tags": [
+      "expansion"
+     ]
+    },
+    {
+     "id": "strict-mode",
+     "cmd": "set -euo pipefail",
+     "say": "Script safety: exit on error, error on unset vars, fail a pipe if any stage fails.",
+     "ex": [
+      "Put it right after the shebang line",
+      "set -x  traces each command as it runs"
+     ],
+     "tags": [
+      "scripting"
+     ]
+    },
+    {
+     "id": "redirect-both",
+     "cmd": "cmd > out.log 2>&1",
+     "say": "Send stdout and stderr to one file. Order matters: 2>&1 goes after the > file.",
+     "ex": [
+      "cmd &> out.log      bash shorthand",
+      "cmd 2>/dev/null     hide errors only",
+      "cmd | tee out.log   see it and save it"
+     ],
+     "tags": [
+      "redirection"
+     ]
+    },
+    {
+     "id": "for-loop",
+     "cmd": "for f in *.log; do gzip \"$f\"; done",
+     "say": "Loop over files matching a glob. Quote \"$f\" so names with spaces survive.",
+     "ex": [
+      "for i in {1..3}; do echo $i; done"
+     ],
+     "tags": [
+      "scripting",
+      "loops"
+     ]
+    },
+    {
+     "id": "while-read",
+     "cmd": "while IFS= read -r line; do ...; done < file",
+     "say": "Read a file line by line without mangling spaces or backslashes.",
+     "ex": [
+      "while IFS= read -r h; do",
+      "ping -c1 \"$h\"; done < hosts.txt"
+     ],
+     "tags": [
+      "scripting",
+      "loops"
+     ]
+    },
+    {
+     "id": "param-default",
+     "cmd": "${VAR:-default}",
+     "say": "Use VAR if set and non-empty, else the default. := also assigns it.",
+     "ex": [
+      "port=${PORT:-8080}",
+      "${VAR:?missing}  abort with a message"
+     ],
+     "tags": [
+      "expansion",
+      "scripting"
+     ]
+    },
+    {
+     "id": "strip-parts",
+     "cmd": "${f%.txt}  ${f##*/}  ${f%/*}",
+     "say": "Trim text from a variable: drop a suffix, keep basename, keep dirname.",
+     "ex": [
+      "f=/tmp/notes.txt",
+      "${f%.txt} -> /tmp/notes  ${f##*/} -> notes.txt"
+     ],
+     "tags": [
+      "expansion",
+      "scripting"
+     ]
+    },
+    {
+     "id": "heredoc",
+     "cmd": "cat <<'EOF' > file",
+     "say": "Write multiple lines to a file. Quoting 'EOF' stops $var expansion inside.",
+     "ex": [
+      "cat <<'EOF' > hello.txt",
+      "hi $USER",
+      "EOF"
+     ],
+     "tags": [
+      "redirection",
+      "scripting"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "title": "Files",
+   "order": 20,
+   "entries": [
+    {
+     "id": "find-name",
+     "cmd": "find . -name '*.log' -mtime -7",
+     "say": "Find files by name pattern changed in the last 7 days. Quote the glob.",
+     "ex": [
+      "-iname   case-insensitive name",
+      "-type f  files only, -type d dirs only",
+      "-size +100M  bigger than 100 MB"
+     ],
+     "tags": [
+      "find",
+      "search"
+     ]
+    },
+    {
+     "id": "find-delete",
+     "cmd": "find . -name '*.tmp' -type f -delete",
+     "say": "Delete matches. No undo: run it without -delete first to see the list.",
+     "ex": [
+      "find . -name '*.tmp' -type f   dry run"
+     ],
+     "tags": [
+      "find",
+      "delete",
+      "danger"
+     ]
+    },
+    {
+     "id": "ls-long",
+     "cmd": "ls -lah",
+     "say": "Long listing, all files including dotfiles, human-readable sizes.",
+     "ex": [
+      "ls -lt    newest first",
+      "ls -lS    biggest first"
+     ],
+     "tags": [
+      "list"
+     ]
+    },
+    {
+     "id": "du-sort",
+     "cmd": "du -sh * | sort -h",
+     "say": "Size of each item here, smallest to largest. Finds the space hog fast.",
+     "ex": [
+      "du -sh .[!.]* *   include dotfiles",
+      "du -h -d1 /var | sort -h"
+     ],
+     "tags": [
+      "disk",
+      "size"
+     ]
+    },
+    {
+     "id": "df",
+     "cmd": "df -h",
+     "say": "Free and used space per mounted filesystem, in human units.",
+     "ex": [
+      "df -h .     just the fs you are on",
+      "df -i       inodes, when 'full' lies"
+     ],
+     "tags": [
+      "disk"
+     ]
+    },
+    {
+     "id": "chmod",
+     "cmd": "chmod 755 <file>  or  chmod u+x <file>",
+     "say": "Set permissions. 7=rwx 5=r-x 4=r-- for user, group, other.",
+     "ex": [
+      "chmod 644 <file>   rw-r--r--",
+      "chmod -R g+w dir/  group write, recursive"
+     ],
+     "tags": [
+      "permissions"
+     ]
+    },
+    {
+     "id": "chown",
+     "cmd": "chown -R <user>:<group> dir/",
+     "say": "Change owner and group, recursively. Usually needs sudo.",
+     "ex": [
+      "chown <user> <file>   owner only",
+      "chown :<group> <file> group only"
+     ],
+     "tags": [
+      "permissions"
+     ]
+    },
+    {
+     "id": "symlink",
+     "cmd": "ln -s <target> <linkname>",
+     "say": "Make a symbolic link. Target first, link second, like cp.",
+     "ex": [
+      "ln -sfn /opt/app-2.1 /opt/app   repoint",
+      "readlink -f <linkname>   where it goes"
+     ],
+     "tags": [
+      "links"
+     ]
+    },
+    {
+     "id": "tar-create",
+     "cmd": "tar czf out.tar.gz dir/",
+     "say": "Create a gzipped tarball: c=create z=gzip f=file name follows.",
+     "ex": [
+      "tar cJf out.tar.xz dir/   xz, smaller",
+      "tar tzf out.tar.gz        list contents"
+     ],
+     "tags": [
+      "archive"
+     ]
+    },
+    {
+     "id": "tar-extract",
+     "cmd": "tar xzf out.tar.gz -C dest/",
+     "say": "Extract a gzipped tarball into dest/. GNU tar autodetects compression with xf.",
+     "ex": [
+      "tar xf anything.tar.*"
+     ],
+     "tags": [
+      "archive"
+     ]
+    },
+    {
+     "id": "rsync",
+     "cmd": "rsync -avh --progress src/ dest/",
+     "say": "Copy only what changed. Trailing slash on src/ means copy its contents, not the dir.",
+     "ex": [
+      "rsync -avh src/ <host>:/backup/src/",
+      "-n  dry run first, --delete mirrors"
+     ],
+     "tags": [
+      "copy",
+      "sync",
+      "remote"
+     ]
+    },
+    {
+     "id": "rm-rf",
+     "cmd": "rm -rf <dir>",
+     "say": "Delete a dir and everything in it, no prompt, no trash. Read it twice first.",
+     "ex": [
+      "rm -ri <dir>   ask about each file"
+     ],
+     "tags": [
+      "delete",
+      "danger"
+     ]
+    },
+    {
+     "id": "mkdir-p",
+     "cmd": "mkdir -p a/b/c",
+     "say": "Make nested dirs in one go; no error if they already exist.",
+     "tags": [
+      "dirs"
+     ]
+    },
+    {
+     "id": "stat",
+     "cmd": "stat <file>",
+     "say": "Size, perms, owner, inode, and access/modify/change times for a file.",
+     "ex": [
+      "file <file>   guess what kind of file it is"
+     ],
+     "tags": [
+      "info"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "text",
+   "title": "Text",
+   "order": 30,
+   "entries": [
+    {
+     "id": "grep-recursive",
+     "cmd": "grep -rn 'pattern' .",
+     "say": "Search every file under here; show file name and line number for each hit.",
+     "ex": [
+      "-i ignore case   -w whole word",
+      "-l only file names   -C2 two lines context",
+      "--include='*.py'  limit file types"
+     ],
+     "tags": [
+      "grep",
+      "search"
+     ]
+    },
+    {
+     "id": "grep-invert",
+     "cmd": "grep -v '^#' <file>",
+     "say": "Show lines that do NOT match. Here: drop comment lines.",
+     "ex": [
+      "grep -c 'ERROR' app.log   count matches",
+      "grep -E 'warn|error' app.log   regex OR"
+     ],
+     "tags": [
+      "grep",
+      "filter"
+     ]
+    },
+    {
+     "id": "sed-replace",
+     "cmd": "sed -i 's/old/new/g' <file>",
+     "say": "Replace text in place. macOS sed wants -i '' instead of -i.",
+     "ex": [
+      "sed -i.bak 's/a/b/g' f   keep a backup",
+      "sed -n '10,20p' f   print lines 10-20",
+      "sed '/^$/d' f   drop blank lines"
+     ],
+     "tags": [
+      "sed",
+      "edit"
+     ]
+    },
+    {
+     "id": "awk-column",
+     "cmd": "awk '{print $1, $3}' <file>",
+     "say": "Print columns 1 and 3, splitting on whitespace. $NF is the last column.",
+     "ex": [
+      "awk -F: '{print $1}' /etc/passwd",
+      "awk '$3 > 100' data.txt   filter rows"
+     ],
+     "tags": [
+      "awk",
+      "columns"
+     ]
+    },
+    {
+     "id": "awk-sum",
+     "cmd": "awk '{s += $2} END {print s}' <file>",
+     "say": "Sum column 2. awk is a calculator that went to grad school.",
+     "tags": [
+      "awk",
+      "math"
+     ]
+    },
+    {
+     "id": "cut",
+     "cmd": "cut -d, -f2,4 data.csv",
+     "say": "Pull fields 2 and 4 using comma as the delimiter. Breaks on quoted commas.",
+     "ex": [
+      "cut -c1-10 <file>   first 10 chars"
+     ],
+     "tags": [
+      "columns",
+      "csv"
+     ]
+    },
+    {
+     "id": "count-uniq",
+     "cmd": "sort | uniq -c | sort -rn",
+     "say": "Count duplicate lines, most common first. uniq only sees adjacent lines.",
+     "ex": [
+      "awk '{print $1}' access.log |",
+      "sort | uniq -c | sort -rn | head"
+     ],
+     "tags": [
+      "sort",
+      "count"
+     ]
+    },
+    {
+     "id": "wc",
+     "cmd": "wc -l <file>",
+     "say": "Count lines. -w words, -c bytes. Pipe into it to count anything.",
+     "ex": [
+      "ls | wc -l   entries in this dir"
+     ],
+     "tags": [
+      "count"
+     ]
+    },
+    {
+     "id": "tr",
+     "cmd": "tr 'a-z' 'A-Z'",
+     "say": "Translate characters on stdin. -d deletes, -s squeezes repeats.",
+     "ex": [
+      "tr -d '\\r' < win.txt > unix.txt",
+      "tr -s ' ' < f   collapse spaces"
+     ],
+     "tags": [
+      "convert"
+     ]
+    },
+    {
+     "id": "xargs",
+     "cmd": "find . -name '*.log' -print0 | xargs -0 gzip",
+     "say": "Turn input lines into arguments. -print0 and -0 keep odd file names safe.",
+     "ex": [
+      "xargs -n1   one arg per command",
+      "xargs -P4   run 4 at once"
+     ],
+     "tags": [
+      "xargs",
+      "pipes"
+     ]
+    },
+    {
+     "id": "jq-filter",
+     "cmd": "jq '.items[].name' data.json",
+     "say": "Pull fields out of JSON. -r prints raw strings without the quotes.",
+     "ex": [
+      "jq . f.json   pretty-print",
+      "jq '.[] | select(.age > 30)' f.json",
+      "jq -r '.id' f.json"
+     ],
+     "tags": [
+      "json",
+      "jq"
+     ]
+    },
+    {
+     "id": "tail-follow",
+     "cmd": "tail -f app.log",
+     "say": "Watch a file grow live. Ctrl-c to stop. -F survives log rotation.",
+     "ex": [
+      "tail -n 50 app.log   last 50 lines",
+      "head -n 5 app.log    first 5 lines"
+     ],
+     "tags": [
+      "logs",
+      "view"
+     ]
+    },
+    {
+     "id": "diff",
+     "cmd": "diff -u old.txt new.txt",
+     "say": "Unified diff of two files, the same format git and patch use.",
+     "ex": [
+      "diff -r dirA/ dirB/   compare trees"
+     ],
+     "tags": [
+      "compare"
+     ]
+    },
+    {
+     "id": "column",
+     "cmd": "column -t -s, data.csv",
+     "say": "Line up delimited text into a readable table. Good after cut or awk.",
+     "tags": [
+      "format",
+      "csv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proc",
+   "title": "Processes",
+   "order": 40,
+   "entries": [
+    {
+     "id": "ps-aux",
+     "cmd": "ps aux | grep '[n]ginx'",
+     "say": "List all processes and filter. The [n] trick keeps grep out of its own results.",
+     "ex": [
+      "ps -ef --forest   show parent/child tree"
+     ],
+     "tags": [
+      "list",
+      "ps"
+     ]
+    },
+    {
+     "id": "pgrep",
+     "cmd": "pgrep -a <name>",
+     "say": "Find PIDs by process name; -a shows the full command line too.",
+     "ex": [
+      "pgrep -f 'python app'  match whole cmdline",
+      "pgrep -u <user>   by owner"
+     ],
+     "tags": [
+      "find",
+      "ps"
+     ]
+    },
+    {
+     "id": "top",
+     "cmd": "top",
+     "say": "Live CPU and memory per process. P sorts by CPU, M by memory, q quits.",
+     "ex": [
+      "htop   friendlier, if installed",
+      "top -p <pid>   watch one process"
+     ],
+     "tags": [
+      "monitor"
+     ]
+    },
+    {
+     "id": "kill",
+     "cmd": "kill <pid>",
+     "say": "Ask a process to exit (SIGTERM). Lets it clean up. Try this before -9.",
+     "ex": [
+      "kill -9 <pid>   SIGKILL, no cleanup",
+      "kill -HUP <pid>  many daemons reload",
+      "kill -l   list signal names"
+     ],
+     "tags": [
+      "signal",
+      "kill"
+     ]
+    },
+    {
+     "id": "pkill",
+     "cmd": "pkill -f '<pattern>'",
+     "say": "Signal every process whose command line matches. Check with pgrep -af first.",
+     "ex": [
+      "pgrep -af 'node server'",
+      "pkill -f 'node server'"
+     ],
+     "tags": [
+      "signal",
+      "kill"
+     ]
+    },
+    {
+     "id": "job-control",
+     "cmd": "Ctrl-z  then  bg / fg / jobs",
+     "say": "Suspend the foreground job, resume it in background or foreground, list jobs.",
+     "ex": [
+      "fg %2   bring job 2 back",
+      "cmd &   start in the background"
+     ],
+     "tags": [
+      "jobs",
+      "keys"
+     ]
+    },
+    {
+     "id": "nohup",
+     "cmd": "nohup cmd > out.log 2>&1 &",
+     "say": "Run something that survives logging out. Output goes to out.log.",
+     "ex": [
+      "disown -h %1   detach a running job",
+      "Or just use tmux"
+     ],
+     "tags": [
+      "jobs",
+      "background"
+     ]
+    },
+    {
+     "id": "lsof-port",
+     "cmd": "lsof -i :8080",
+     "say": "Who is holding port 8080. Add sudo to see other users' processes.",
+     "ex": [
+      "lsof -p <pid>   files a process has open",
+      "lsof <file>     who has this file open"
+     ],
+     "tags": [
+      "ports",
+      "files"
+     ]
+    },
+    {
+     "id": "watch",
+     "cmd": "watch -n 2 'ss -tn | wc -l'",
+     "say": "Rerun a command every 2 seconds, full screen. -d highlights changes.",
+     "tags": [
+      "monitor",
+      "repeat"
+     ]
+    },
+    {
+     "id": "timeout",
+     "cmd": "timeout 10s <cmd>",
+     "say": "Kill the command if it runs longer than 10 seconds. Exit code 124 if it did.",
+     "ex": [
+      "timeout -s KILL 1m <cmd>"
+     ],
+     "tags": [
+      "limit"
+     ]
+    },
+    {
+     "id": "time",
+     "cmd": "time <cmd>",
+     "say": "How long a command took: real (wall clock), user and sys (CPU).",
+     "tags": [
+      "measure"
+     ]
+    },
+    {
+     "id": "nice",
+     "cmd": "nice -n 19 <cmd>",
+     "say": "Run at lowest CPU priority so it does not hog the box.",
+     "ex": [
+      "renice -n 10 -p <pid>   change a running one"
+     ],
+     "tags": [
+      "priority"
+     ]
+    },
+    {
+     "id": "strace",
+     "cmd": "strace -f -p <pid>",
+     "say": "Watch the system calls a process makes. Linux only, usually needs sudo.",
+     "ex": [
+      "strace -e trace=openat <cmd>"
+     ],
+     "tags": [
+      "debug"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "title": "Network",
+   "order": 50,
+   "entries": [
+    {
+     "id": "ip-addr",
+     "cmd": "ip -br addr",
+     "say": "Brief list of interfaces, state, and their IP addresses.",
+     "ex": [
+      "ip -br link   just interfaces",
+      "macOS: ifconfig"
+     ],
+     "tags": [
+      "interfaces",
+      "ip"
+     ]
+    },
+    {
+     "id": "ip-route",
+     "cmd": "ip route",
+     "say": "Routing table. The 'default via' line is your gateway.",
+     "ex": [
+      "ip route get 203.0.113.5   which path"
+     ],
+     "tags": [
+      "routing",
+      "ip"
+     ]
+    },
+    {
+     "id": "ss-listen",
+     "cmd": "ss -tulpn",
+     "say": "Listening TCP/UDP sockets with port and process. sudo to see every process.",
+     "ex": [
+      "ss -tn   established TCP connections",
+      "macOS: lsof -iTCP -sTCP:LISTEN"
+     ],
+     "tags": [
+      "ports",
+      "sockets"
+     ]
+    },
+    {
+     "id": "curl-head",
+     "cmd": "curl -I https://example.com",
+     "say": "Fetch only the response headers. Quick status code and redirect check.",
+     "ex": [
+      "curl -sSL https://example.com   follow redirects",
+      "curl -v ...   show the whole exchange"
+     ],
+     "tags": [
+      "http",
+      "curl"
+     ]
+    },
+    {
+     "id": "curl-download",
+     "cmd": "curl -fLO https://example.com/file.tgz",
+     "say": "Download keeping the remote name; -f fails on HTTP errors, -L follows redirects.",
+     "ex": [
+      "curl -fL -o out.tgz <url>   pick a name",
+      "wget <url>   the other way"
+     ],
+     "tags": [
+      "http",
+      "curl",
+      "download"
+     ]
+    },
+    {
+     "id": "curl-post",
+     "cmd": "curl --json '{\"a\":1}' https://example.com/api",
+     "say": "POST a JSON body with the right headers. Needs curl 7.82+; else use -d and -H.",
+     "ex": [
+      "curl -d '{\"a\":1}' \\",
+      "-H 'Content-Type: application/json' <url>"
+     ],
+     "tags": [
+      "http",
+      "curl",
+      "api"
+     ]
+    },
+    {
+     "id": "dig",
+     "cmd": "dig +short example.com",
+     "say": "Look up DNS records. Drop +short for the full answer with TTLs.",
+     "ex": [
+      "dig example.com MX",
+      "dig @192.0.2.53 example.com   ask that server",
+      "dig -x 192.0.2.10   reverse lookup"
+     ],
+     "tags": [
+      "dns"
+     ]
+    },
+    {
+     "id": "ping",
+     "cmd": "ping -c 4 <host>",
+     "say": "Send 4 echo requests and report loss and latency. No reply may just mean ICMP blocked.",
+     "tags": [
+      "reachability"
+     ]
+    },
+    {
+     "id": "mtr",
+     "cmd": "mtr -rw <host>",
+     "say": "Traceroute and ping combined; shows loss per hop. Report mode, wide output.",
+     "ex": [
+      "traceroute <host>   the classic",
+      "tracepath <host>    no root needed"
+     ],
+     "tags": [
+      "reachability",
+      "routing"
+     ]
+    },
+    {
+     "id": "nc-port",
+     "cmd": "nc -zv <host> 443",
+     "say": "Is the TCP port open? Connects and closes without sending anything.",
+     "ex": [
+      "nc -zv <host> 20-25   scan a small range"
+     ],
+     "tags": [
+      "ports",
+      "reachability"
+     ]
+    },
+    {
+     "id": "nc-listen",
+     "cmd": "nc -l 9000",
+     "say": "Listen on a port and print what arrives. Some nc builds want -l -p 9000.",
+     "ex": [
+      "Other side: echo hi | nc <host> 9000"
+     ],
+     "tags": [
+      "ports",
+      "debug"
+     ]
+    },
+    {
+     "id": "openssl-cert",
+     "cmd": "openssl s_client -connect example.com:443 </dev/null",
+     "say": "Open a TLS connection and dump the certificate chain and handshake details.",
+     "ex": [
+      "... | openssl x509 -noout -dates",
+      "-servername example.com   for SNI hosts"
+     ],
+     "tags": [
+      "tls",
+      "certs"
+     ]
+    },
+    {
+     "id": "http-server",
+     "cmd": "python3 -m http.server 8000",
+     "say": "Serve the current dir over HTTP on port 8000. Not for anything public.",
+     "ex": [
+      "--bind 127.0.0.1   localhost only"
+     ],
+     "tags": [
+      "http",
+      "share"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ssh",
+   "title": "SSH",
+   "order": 60,
+   "entries": [
+    {
+     "id": "keygen",
+     "cmd": "ssh-keygen -t ed25519 -C '<user>@<host>'",
+     "say": "Make a new key pair in ~/.ssh. Set a passphrase; the agent remembers it.",
+     "ex": [
+      "-f ~/.ssh/id_work   pick a file name",
+      "ssh-keygen -p   change a passphrase"
+     ],
+     "tags": [
+      "keys"
+     ]
+    },
+    {
+     "id": "copy-id",
+     "cmd": "ssh-copy-id <user>@<host>",
+     "say": "Append your public key to the remote authorized_keys. Last password prompt.",
+     "ex": [
+      "-i ~/.ssh/id_ed25519.pub   pick the key"
+     ],
+     "tags": [
+      "keys",
+      "setup"
+     ]
+    },
+    {
+     "id": "config",
+     "cmd": "~/.ssh/config",
+     "say": "Per-host settings so 'ssh web' does the right thing. First match wins.",
+     "ex": [
+      "Host web",
+      "HostName web.example.com",
+      "User <user>"
+     ],
+     "tags": [
+      "config"
+     ]
+    },
+    {
+     "id": "agent",
+     "cmd": "eval \"$(ssh-agent -s)\"; ssh-add",
+     "say": "Start an agent and load your key, so you type the passphrase once.",
+     "ex": [
+      "ssh-add -l   list loaded keys",
+      "ssh -A <host>   forward agent; trust it"
+     ],
+     "tags": [
+      "keys",
+      "agent"
+     ]
+    },
+    {
+     "id": "run-remote",
+     "cmd": "ssh <host> 'uptime; df -h /'",
+     "say": "Run a command remotely and come straight back. Quote it so your shell keeps out.",
+     "ex": [
+      "ssh -t <host> top   needs a terminal"
+     ],
+     "tags": [
+      "remote"
+     ]
+    },
+    {
+     "id": "local-forward",
+     "cmd": "ssh -L 8080:localhost:80 <host>",
+     "say": "Local port 8080 tunnels to port 80 as seen from the remote host.",
+     "ex": [
+      "Then browse http://localhost:8080",
+      "-N  tunnel only, no shell"
+     ],
+     "tags": [
+      "tunnel",
+      "forward"
+     ]
+    },
+    {
+     "id": "remote-forward",
+     "cmd": "ssh -R 9000:localhost:3000 <host>",
+     "say": "Remote port 9000 tunnels back to port 3000 on your machine.",
+     "ex": [
+      "Remote binds to localhost unless the",
+      "server sets GatewayPorts"
+     ],
+     "tags": [
+      "tunnel",
+      "forward"
+     ]
+    },
+    {
+     "id": "socks",
+     "cmd": "ssh -D 1080 -N <host>",
+     "say": "SOCKS proxy on local port 1080; traffic exits from the remote host.",
+     "ex": [
+      "curl --socks5-hostname localhost:1080 <url>"
+     ],
+     "tags": [
+      "tunnel",
+      "proxy"
+     ]
+    },
+    {
+     "id": "jump",
+     "cmd": "ssh -J <user>@bastion.example.com <host>",
+     "say": "Hop through a jump host to reach an internal one, all in one command.",
+     "ex": [
+      "In config:  ProxyJump bastion"
+     ],
+     "tags": [
+      "jump",
+      "bastion"
+     ]
+    },
+    {
+     "id": "scp",
+     "cmd": "scp <file> <host>:/tmp/",
+     "say": "Copy a file to a remote dir. Swap the order to pull. -r for directories.",
+     "ex": [
+      "scp <host>:/var/log/app.log .",
+      "scp -r dir/ <host>:~/",
+      "rsync -avz is better for big jobs"
+     ],
+     "tags": [
+      "copy",
+      "remote"
+     ]
+    },
+    {
+     "id": "escape",
+     "cmd": "Enter  then  ~.",
+     "say": "Kill a frozen SSH session from your end. Enter ~? lists other escapes.",
+     "tags": [
+      "keys",
+      "recovery"
+     ]
+    },
+    {
+     "id": "verbose",
+     "cmd": "ssh -v <host>",
+     "say": "Show what ssh is trying: keys offered, auth methods, config used. -vvv for more.",
+     "ex": [
+      "ssh -G <host>   print effective config"
+     ],
+     "tags": [
+      "debug"
+     ]
+    },
+    {
+     "id": "key-perms",
+     "cmd": "chmod 700 ~/.ssh; chmod 600 ~/.ssh/id_*",
+     "say": "SSH ignores private keys other users can read. Lock them down.",
+     "ex": [
+      "chmod 644 ~/.ssh/*.pub",
+      "chmod 600 ~/.ssh/authorized_keys"
+     ],
+     "tags": [
+      "keys",
+      "permissions"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "git",
+   "title": "Git",
+   "order": 70,
+   "entries": [
+    {
+     "id": "status",
+     "cmd": "git status -sb",
+     "say": "Short status with branch and ahead/behind counts.",
+     "tags": [
+      "status"
+     ]
+    },
+    {
+     "id": "log-graph",
+     "cmd": "git log --oneline --graph --all",
+     "say": "Compact history of every branch as an ASCII graph.",
+     "ex": [
+      "git log -p <file>   history with diffs",
+      "git log -S 'text'   commits adding/removing it"
+     ],
+     "tags": [
+      "history",
+      "log"
+     ]
+    },
+    {
+     "id": "diff-staged",
+     "cmd": "git diff --staged",
+     "say": "Show what is staged for the next commit. Plain git diff shows unstaged.",
+     "ex": [
+      "git diff main...HEAD   since branching"
+     ],
+     "tags": [
+      "diff"
+     ]
+    },
+    {
+     "id": "add-patch",
+     "cmd": "git add -p",
+     "say": "Stage changes hunk by hunk: y yes, n no, s split, q quit.",
+     "tags": [
+      "stage"
+     ]
+    },
+    {
+     "id": "amend",
+     "cmd": "git commit --amend --no-edit",
+     "say": "Fold staged changes into the last commit. Rewrites it; avoid if already pushed.",
+     "ex": [
+      "git commit --amend   edit the message too"
+     ],
+     "tags": [
+      "commit",
+      "rewrite"
+     ]
+    },
+    {
+     "id": "stash",
+     "cmd": "git stash push -m 'wip'",
+     "say": "Shelve uncommitted changes; pop brings them back. -u includes untracked files.",
+     "ex": [
+      "git stash list",
+      "git stash pop"
+     ],
+     "tags": [
+      "stash"
+     ]
+    },
+    {
+     "id": "restore",
+     "cmd": "git restore <file>",
+     "say": "Discard unstaged edits to a file. Gone for good, no stash, no undo.",
+     "ex": [
+      "git restore --staged <file>   unstage",
+      "git restore -s HEAD~1 <file>   old version"
+     ],
+     "tags": [
+      "undo",
+      "danger"
+     ]
+    },
+    {
+     "id": "switch",
+     "cmd": "git switch -c <branch>",
+     "say": "Create a branch and switch to it. Drop -c to switch to an existing one.",
+     "ex": [
+      "git switch -   back to the previous branch"
+     ],
+     "tags": [
+      "branch"
+     ]
+    },
+    {
+     "id": "rebase-i",
+     "cmd": "git rebase -i HEAD~3",
+     "say": "Reorder, squash, or reword the last 3 commits. Rewrites history.",
+     "ex": [
+      "pick / squash / fixup / reword / drop",
+      "git rebase --abort   get out"
+     ],
+     "tags": [
+      "rebase",
+      "rewrite"
+     ]
+    },
+    {
+     "id": "reset-hard",
+     "cmd": "git reset --hard origin/main",
+     "say": "Make the branch match the remote exactly. Destroys local commits and edits.",
+     "ex": [
+      "git fetch first",
+      "git reset --soft HEAD~1   undo commit only"
+     ],
+     "tags": [
+      "undo",
+      "danger"
+     ]
+    },
+    {
+     "id": "reflog",
+     "cmd": "git reflog",
+     "say": "Every place HEAD has been. The way back after a bad reset or rebase.",
+     "ex": [
+      "git reset --hard HEAD@{2}"
+     ],
+     "tags": [
+      "undo",
+      "recovery"
+     ]
+    },
+    {
+     "id": "bisect",
+     "cmd": "git bisect start; git bisect bad",
+     "say": "Binary search history for the commit that broke things.",
+     "ex": [
+      "git bisect good <old-sha>",
+      "test, then mark good or bad, repeat",
+      "git bisect reset   when done"
+     ],
+     "tags": [
+      "debug",
+      "history"
+     ]
+    },
+    {
+     "id": "worktree",
+     "cmd": "git worktree add ../hotfix <branch>",
+     "say": "Check out another branch in a second directory. No stash shuffle needed.",
+     "ex": [
+      "git worktree list",
+      "git worktree remove ../hotfix"
+     ],
+     "tags": [
+      "branch",
+      "worktree"
+     ]
+    },
+    {
+     "id": "remote",
+     "cmd": "git remote -v",
+     "say": "List remotes and their URLs.",
+     "ex": [
+      "git remote add origin \\",
+      "https://example.com/<user>/<repo>.git",
+      "git push -u origin <branch>"
+     ],
+     "tags": [
+      "remote"
+     ]
+    },
+    {
+     "id": "blame",
+     "cmd": "git blame -L 10,20 <file>",
+     "say": "Who last touched lines 10-20, and in which commit. Assign blame responsibly.",
+     "tags": [
+      "history"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tmux",
+   "title": "tmux",
+   "order": 80,
+   "entries": [
+    {
+     "id": "new-session",
+     "cmd": "tmux new -s <name>",
+     "say": "Start a named session. Every key below starts with the prefix, Ctrl-b.",
+     "tags": [
+      "sessions"
+     ]
+    },
+    {
+     "id": "attach",
+     "cmd": "tmux ls  /  tmux attach -t <name>",
+     "say": "List sessions, then reattach to one. tmux a alone grabs the most recent.",
+     "tags": [
+      "sessions"
+     ]
+    },
+    {
+     "id": "detach",
+     "cmd": "Ctrl-b d",
+     "say": "Detach and leave everything running. Come back later with tmux attach.",
+     "tags": [
+      "sessions",
+      "keys"
+     ]
+    },
+    {
+     "id": "split",
+     "cmd": "Ctrl-b %  /  Ctrl-b \"",
+     "say": "Split the pane side by side (%) or top and bottom (\").",
+     "tags": [
+      "panes",
+      "keys"
+     ]
+    },
+    {
+     "id": "pane-move",
+     "cmd": "Ctrl-b <arrow>",
+     "say": "Move to the pane in that direction. Ctrl-b o cycles through panes.",
+     "ex": [
+      "Ctrl-b q   flash pane numbers"
+     ],
+     "tags": [
+      "panes",
+      "keys"
+     ]
+    },
+    {
+     "id": "zoom",
+     "cmd": "Ctrl-b z",
+     "say": "Zoom the current pane to full window; press again to unzoom.",
+     "tags": [
+      "panes",
+      "keys"
+     ]
+    },
+    {
+     "id": "resize",
+     "cmd": "Ctrl-b Ctrl-<arrow>",
+     "say": "Resize the pane one cell at a time. Alt-<arrow> after the prefix moves by 5.",
+     "tags": [
+      "panes",
+      "keys"
+     ]
+    },
+    {
+     "id": "kill-pane",
+     "cmd": "Ctrl-b x",
+     "say": "Close the current pane after a y/n prompt. Ctrl-b & does the whole window.",
+     "tags": [
+      "panes",
+      "keys"
+     ]
+    },
+    {
+     "id": "windows",
+     "cmd": "Ctrl-b c  /  n  /  p  /  0-9",
+     "say": "New window, next, previous, or jump by number.",
+     "ex": [
+      "Ctrl-b w   pick from a list",
+      "Ctrl-b ,   rename the window"
+     ],
+     "tags": [
+      "windows",
+      "keys"
+     ]
+    },
+    {
+     "id": "session-tree",
+     "cmd": "Ctrl-b s",
+     "say": "Interactive list of sessions and windows. Arrow keys and Enter to switch.",
+     "ex": [
+      "Ctrl-b $   rename the session"
+     ],
+     "tags": [
+      "sessions",
+      "keys"
+     ]
+    },
+    {
+     "id": "copy-mode",
+     "cmd": "Ctrl-b [",
+     "say": "Enter copy mode to scroll back and select. q leaves. PgUp works too.",
+     "ex": [
+      "vi keys: Space select, Enter copy",
+      "emacs keys: Ctrl-Space, Alt-w",
+      "Ctrl-b ]   paste"
+     ],
+     "tags": [
+      "copy",
+      "scroll",
+      "keys"
+     ]
+    },
+    {
+     "id": "command-prompt",
+     "cmd": "Ctrl-b :",
+     "say": "tmux command prompt. Type any tmux command without the tmux part.",
+     "ex": [
+      ":setw synchronize-panes on",
+      ":source-file ~/.tmux.conf"
+     ],
+     "tags": [
+      "config",
+      "keys"
+     ]
+    },
+    {
+     "id": "kill-session",
+     "cmd": "tmux kill-session -t <name>",
+     "say": "End a session and every process in it. No confirmation.",
+     "ex": [
+      "tmux kill-server   end them all"
+     ],
+     "tags": [
+      "sessions",
+      "danger"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vim",
+   "title": "Vim",
+   "order": 90,
+   "entries": [
+    {
+     "id": "quit",
+     "cmd": ":wq  /  :q!  /  ZZ",
+     "say": "Save and quit, quit without saving, or save-and-quit in two keys. You're free.",
+     "ex": [
+      "Esc first if you are in insert mode",
+      ":w !sudo tee %   save as root (classic vim)"
+     ],
+     "tags": [
+      "basics",
+      "files"
+     ]
+    },
+    {
+     "id": "motions",
+     "cmd": "w b e  0 ^ $  gg G",
+     "say": "Word forward/back/end, line start/first char/end, file top/bottom.",
+     "ex": [
+      "42G   go to line 42",
+      "%     jump to matching bracket",
+      "fx    jump to next x on the line"
+     ],
+     "tags": [
+      "motion"
+     ]
+    },
+    {
+     "id": "delete-yank",
+     "cmd": "dd  yy  p  P",
+     "say": "Delete (cut) line, yank (copy) line, paste after or before the cursor.",
+     "ex": [
+      "3dd   cut 3 lines   dw  cut a word",
+      "x     delete the char under cursor"
+     ],
+     "tags": [
+      "edit"
+     ]
+    },
+    {
+     "id": "change-inner",
+     "cmd": "ciw  ci\"  ci(  dit",
+     "say": "Change inside word, quotes, parens; delete inside an HTML tag.",
+     "ex": [
+      "a instead of i includes the delimiters",
+      "yi{   copy inside braces"
+     ],
+     "tags": [
+      "edit",
+      "text-objects"
+     ]
+    },
+    {
+     "id": "undo-repeat",
+     "cmd": "u  Ctrl-r  .",
+     "say": "Undo, redo, and repeat the last change. The dot is the real power tool.",
+     "tags": [
+      "edit",
+      "undo"
+     ]
+    },
+    {
+     "id": "search",
+     "cmd": "/pattern  n  N  *",
+     "say": "Search forward, next, previous; * searches the word under the cursor.",
+     "ex": [
+      "?pattern   search backward",
+      ":noh   clear the highlight"
+     ],
+     "tags": [
+      "search"
+     ]
+    },
+    {
+     "id": "substitute",
+     "cmd": ":%s/old/new/gc",
+     "say": "Replace across the file, every match per line, confirm each one.",
+     "ex": [
+      ":s/a/b/   current line only",
+      ":'<,'>s/a/b/g   in the visual selection"
+     ],
+     "tags": [
+      "search",
+      "replace"
+     ]
+    },
+    {
+     "id": "visual",
+     "cmd": "v  V  Ctrl-v",
+     "say": "Select by character, by line, or as a block. Then d, y, >, or c.",
+     "ex": [
+      "Ctrl-v, select, I#, Esc  comment block"
+     ],
+     "tags": [
+      "visual",
+      "select"
+     ]
+    },
+    {
+     "id": "macros",
+     "cmd": "qa ... q   @a   @@",
+     "say": "Record keys into register a, replay it, replay the last macro again.",
+     "ex": [
+      "10@a   run macro a ten times"
+     ],
+     "tags": [
+      "macros"
+     ]
+    },
+    {
+     "id": "registers",
+     "cmd": "\"ayy  \"ap  :reg",
+     "say": "Yank into register a, paste from a, list all registers.",
+     "ex": [
+      "\"+y   copy to system clipboard",
+      "\"0p   paste the last yank, not delete"
+     ],
+     "tags": [
+      "registers",
+      "copy"
+     ]
+    },
+    {
+     "id": "splits",
+     "cmd": ":sp  :vs  Ctrl-w w",
+     "say": "Horizontal split, vertical split, cycle windows. Ctrl-w h/j/k/l to move.",
+     "ex": [
+      ":vs other.txt   open a file in a split",
+      "Ctrl-w q   close a window"
+     ],
+     "tags": [
+      "windows"
+     ]
+    },
+    {
+     "id": "buffers",
+     "cmd": ":e <file>  :ls  :b <n>",
+     "say": "Open a file, list open buffers, switch to buffer n.",
+     "ex": [
+      ":bn / :bp   next / previous buffer"
+     ],
+     "tags": [
+      "files",
+      "buffers"
+     ]
+    },
+    {
+     "id": "indent",
+     "cmd": ">>  <<  gg=G",
+     "say": "Indent or outdent a line; reindent the whole file.",
+     "ex": [
+      ":set paste   before pasting into insert"
+     ],
+     "tags": [
+      "edit",
+      "format"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "docker",
+   "title": "Docker",
+   "order": 100,
+   "entries": [
+    {
+     "id": "run-it",
+     "cmd": "docker run -it --rm ubuntu bash",
+     "say": "Throwaway interactive container; --rm deletes it when you exit.",
+     "ex": [
+      "-v \"$PWD\":/work -w /work   mount here"
+     ],
+     "tags": [
+      "run"
+     ]
+    },
+    {
+     "id": "run-detached",
+     "cmd": "docker run -d --name web -p 8080:80 nginx",
+     "say": "Run in the background, named, host port 8080 to container port 80.",
+     "ex": [
+      "-e KEY=value   set an env var",
+      "--restart unless-stopped"
+     ],
+     "tags": [
+      "run",
+      "ports"
+     ]
+    },
+    {
+     "id": "ps",
+     "cmd": "docker ps -a",
+     "say": "All containers, including stopped ones. Drop -a for running only.",
+     "ex": [
+      "docker ps --format '{{.Names}} {{.Status}}'"
+     ],
+     "tags": [
+      "list"
+     ]
+    },
+    {
+     "id": "logs",
+     "cmd": "docker logs -f --tail 100 <container>",
+     "say": "Follow a container's output, starting from the last 100 lines.",
+     "ex": [
+      "--since 10m   just the last ten minutes"
+     ],
+     "tags": [
+      "logs",
+      "debug"
+     ]
+    },
+    {
+     "id": "exec",
+     "cmd": "docker exec -it <container> sh",
+     "say": "Shell into a running container. Use bash if the image has it.",
+     "ex": [
+      "docker exec <container> env"
+     ],
+     "tags": [
+      "debug",
+      "shell"
+     ]
+    },
+    {
+     "id": "build",
+     "cmd": "docker build -t app:dev .",
+     "say": "Build an image from the Dockerfile here, tagged app:dev.",
+     "ex": [
+      "-f Dockerfile.prod   another file",
+      "--no-cache   rebuild every layer"
+     ],
+     "tags": [
+      "build",
+      "images"
+     ]
+    },
+    {
+     "id": "images",
+     "cmd": "docker images",
+     "say": "List local images with tags and sizes.",
+     "ex": [
+      "docker rmi <image>   remove one",
+      "docker image prune   drop dangling ones"
+     ],
+     "tags": [
+      "images",
+      "list"
+     ]
+    },
+    {
+     "id": "stop-rm",
+     "cmd": "docker stop <container> && docker rm <container>",
+     "say": "Stop gracefully, then remove it. Its writable layer goes; named volumes stay.",
+     "ex": [
+      "docker rm -f <container>   both at once"
+     ],
+     "tags": [
+      "lifecycle"
+     ]
+    },
+    {
+     "id": "compose-up",
+     "cmd": "docker compose up -d",
+     "say": "Start everything in compose.yaml in the background. Rebuild with --build.",
+     "ex": [
+      "docker compose ps",
+      "docker compose logs -f <service>"
+     ],
+     "tags": [
+      "compose"
+     ]
+    },
+    {
+     "id": "compose-down",
+     "cmd": "docker compose down",
+     "say": "Stop and remove the stack's containers and networks. -v also deletes volumes.",
+     "tags": [
+      "compose",
+      "danger"
+     ]
+    },
+    {
+     "id": "inspect",
+     "cmd": "docker inspect <container>",
+     "say": "Full JSON config and state: mounts, IPs, env, restart policy.",
+     "ex": [
+      "docker inspect -f '{{.State.Status}}' <c>"
+     ],
+     "tags": [
+      "debug",
+      "info"
+     ]
+    },
+    {
+     "id": "cp",
+     "cmd": "docker cp <container>:/app/log.txt .",
+     "say": "Copy files between a container and the host, either direction.",
+     "tags": [
+      "files"
+     ]
+    },
+    {
+     "id": "stats",
+     "cmd": "docker stats",
+     "say": "Live CPU, memory, network, and disk use per container.",
+     "ex": [
+      "docker system df   disk used by docker"
+     ],
+     "tags": [
+      "monitor"
+     ]
+    },
+    {
+     "id": "prune",
+     "cmd": "docker system prune",
+     "say": "Delete stopped containers, unused networks, dangling images. -a --volumes nukes more.",
+     "ex": [
+      "Read the prompt before typing y"
+     ],
+     "tags": [
+      "cleanup",
+      "danger"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sys",
+   "title": "System",
+   "order": 110,
+   "entries": [
+    {
+     "id": "systemctl-status",
+     "cmd": "systemctl status <service>",
+     "say": "Is it running, since when, main PID, and the last few log lines.",
+     "ex": [
+      "systemctl is-active <service>"
+     ],
+     "tags": [
+      "systemd",
+      "services"
+     ]
+    },
+    {
+     "id": "systemctl-control",
+     "cmd": "sudo systemctl restart <service>",
+     "say": "Restart a service. Also start, stop, and reload if the unit supports it.",
+     "ex": [
+      "sudo systemctl enable --now <service>",
+      "sudo systemctl daemon-reload   after edits"
+     ],
+     "tags": [
+      "systemd",
+      "services"
+     ]
+    },
+    {
+     "id": "failed-units",
+     "cmd": "systemctl --failed",
+     "say": "List units that failed. First stop when something feels off after boot.",
+     "ex": [
+      "systemctl list-timers   scheduled units"
+     ],
+     "tags": [
+      "systemd",
+      "debug"
+     ]
+    },
+    {
+     "id": "journal-unit",
+     "cmd": "journalctl -u <service> -f",
+     "say": "Follow one service's logs live. Drop -f to page through history.",
+     "ex": [
+      "--since '1 hour ago'",
+      "-n 100   last 100 lines"
+     ],
+     "tags": [
+      "logs",
+      "systemd"
+     ]
+    },
+    {
+     "id": "journal-errors",
+     "cmd": "journalctl -b -p err",
+     "say": "Errors and worse since the current boot. -b -1 for the previous boot.",
+     "tags": [
+      "logs",
+      "debug"
+     ]
+    },
+    {
+     "id": "uname",
+     "cmd": "uname -a",
+     "say": "Kernel name, version, and architecture.",
+     "ex": [
+      "cat /etc/os-release   which distro",
+      "hostnamectl   host, OS, kernel together"
+     ],
+     "tags": [
+      "info"
+     ]
+    },
+    {
+     "id": "free",
+     "cmd": "free -h",
+     "say": "Memory and swap use. Look at 'available', not 'free'; cache is fine.",
+     "tags": [
+      "memory",
+      "info"
+     ]
+    },
+    {
+     "id": "uptime",
+     "cmd": "uptime",
+     "say": "How long since boot, users, and 1/5/15 minute load averages.",
+     "ex": [
+      "Load near CPU count = busy; nproc tells"
+     ],
+     "tags": [
+      "info",
+      "load"
+     ]
+    },
+    {
+     "id": "dmesg",
+     "cmd": "sudo dmesg -T | tail -n 30",
+     "say": "Recent kernel messages with readable times: disks, USB, OOM kills.",
+     "ex": [
+      "sudo dmesg -w   follow live"
+     ],
+     "tags": [
+      "kernel",
+      "logs"
+     ]
+    },
+    {
+     "id": "crontab",
+     "cmd": "crontab -e",
+     "say": "Edit your scheduled jobs. Fields: minute hour day month weekday command.",
+     "ex": [
+      "*/5 * * * * /usr/local/bin/backup",
+      "0 3 * * 1   3am every Monday",
+      "crontab -l   list current jobs"
+     ],
+     "tags": [
+      "cron",
+      "schedule"
+     ]
+    },
+    {
+     "id": "lsblk",
+     "cmd": "lsblk -f",
+     "say": "Block devices as a tree with filesystems, labels, and mount points.",
+     "ex": [
+      "findmnt   what is mounted where"
+     ],
+     "tags": [
+      "disk",
+      "info"
+     ]
+    },
+    {
+     "id": "who",
+     "cmd": "w",
+     "say": "Who is logged in, from where, and what they are running.",
+     "ex": [
+      "last -n 10   recent logins",
+      "id   your uid, gid, and groups"
+     ],
+     "tags": [
+      "users"
+     ]
+    },
+    {
+     "id": "reboot",
+     "cmd": "sudo systemctl reboot",
+     "say": "Reboot now. Check w first; other people may be using the box.",
+     "ex": [
+      "sudo shutdown -r +5   in five minutes",
+      "sudo shutdown -c   cancel it"
+     ],
+     "tags": [
+      "power",
+      "danger"
+     ]
+    }
+   ]
+  }
+ ]
+}

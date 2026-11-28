@@ -1,0 +1,89 @@
+id: net
+title: Network
+order: 50
+entries:
+  - id: ip-addr
+    cmd: "ip -br addr"
+    say: "Brief list of interfaces, state, and their IP addresses."
+    ex:
+      - "ip -br link   just interfaces"
+      - "macOS: ifconfig"
+    tags: [interfaces, ip]
+  - id: ip-route
+    cmd: "ip route"
+    say: "Routing table. The 'default via' line is your gateway."
+    ex:
+      - "ip route get 203.0.113.5   which path"
+    tags: [routing, ip]
+  - id: ss-listen
+    cmd: "ss -tulpn"
+    say: "Listening TCP/UDP sockets with port and process. sudo to see every process."
+    ex:
+      - "ss -tn   established TCP connections"
+      - "macOS: lsof -iTCP -sTCP:LISTEN"
+    tags: [ports, sockets]
+  - id: curl-head
+    cmd: "curl -I https://example.com"
+    say: "Fetch only the response headers. Quick status code and redirect check."
+    ex:
+      - "curl -sSL https://example.com   follow redirects"
+      - "curl -v ...   show the whole exchange"
+    tags: [http, curl]
+  - id: curl-download
+    cmd: "curl -fLO https://example.com/file.tgz"
+    say: "Download keeping the remote name; -f fails on HTTP errors, -L follows redirects."
+    ex:
+      - "curl -fL -o out.tgz <url>   pick a name"
+      - "wget <url>   the other way"
+    tags: [http, curl, download]
+  - id: curl-post
+    cmd: "curl --json '{\"a\":1}' https://example.com/api"
+    say: "POST a JSON body with the right headers. Needs curl 7.82+; else use -d and -H."
+    ex:
+      - "curl -d '{\"a\":1}' \\"
+      - "-H 'Content-Type: application/json' <url>"
+    tags: [http, curl, api]
+  - id: dig
+    cmd: "dig +short example.com"
+    say: "Look up DNS records. Drop +short for the full answer with TTLs."
+    ex:
+      - "dig example.com MX"
+      - "dig @192.0.2.53 example.com   ask that server"
+      - "dig -x 192.0.2.10   reverse lookup"
+    tags: [dns]
+  - id: ping
+    cmd: "ping -c 4 <host>"
+    say: "Send 4 echo requests and report loss and latency. No reply may just mean ICMP blocked."
+    tags: [reachability]
+  - id: mtr
+    cmd: "mtr -rw <host>"
+    say: "Traceroute and ping combined; shows loss per hop. Report mode, wide output."
+    ex:
+      - "traceroute <host>   the classic"
+      - "tracepath <host>    no root needed"
+    tags: [reachability, routing]
+  - id: nc-port
+    cmd: "nc -zv <host> 443"
+    say: "Is the TCP port open? Connects and closes without sending anything."
+    ex:
+      - "nc -zv <host> 20-25   scan a small range"
+    tags: [ports, reachability]
+  - id: nc-listen
+    cmd: "nc -l 9000"
+    say: "Listen on a port and print what arrives. Some nc builds want -l -p 9000."
+    ex:
+      - "Other side: echo hi | nc <host> 9000"
+    tags: [ports, debug]
+  - id: openssl-cert
+    cmd: "openssl s_client -connect example.com:443 </dev/null"
+    say: "Open a TLS connection and dump the certificate chain and handshake details."
+    ex:
+      - "... | openssl x509 -noout -dates"
+      - "-servername example.com   for SNI hosts"
+    tags: [tls, certs]
+  - id: http-server
+    cmd: "python3 -m http.server 8000"
+    say: "Serve the current dir over HTTP on port 8000. Not for anything public."
+    ex:
+      - "--bind 127.0.0.1   localhost only"
+    tags: [http, share]

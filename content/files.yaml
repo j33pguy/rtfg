@@ -1,0 +1,96 @@
+id: files
+title: Files
+order: 20
+entries:
+  - id: find-name
+    cmd: "find . -name '*.log' -mtime -7"
+    say: "Find files by name pattern changed in the last 7 days. Quote the glob."
+    ex:
+      - "-iname   case-insensitive name"
+      - "-type f  files only, -type d dirs only"
+      - "-size +100M  bigger than 100 MB"
+    tags: [find, search]
+  - id: find-delete
+    cmd: "find . -name '*.tmp' -type f -delete"
+    say: "Delete matches. No undo: run it without -delete first to see the list."
+    ex:
+      - "find . -name '*.tmp' -type f   dry run"
+    tags: [find, delete, danger]
+  - id: ls-long
+    cmd: "ls -lah"
+    say: "Long listing, all files including dotfiles, human-readable sizes."
+    ex:
+      - "ls -lt    newest first"
+      - "ls -lS    biggest first"
+    tags: [list]
+  - id: du-sort
+    cmd: "du -sh * | sort -h"
+    say: "Size of each item here, smallest to largest. Finds the space hog fast."
+    ex:
+      - "du -sh .[!.]* *   include dotfiles"
+      - "du -h -d1 /var | sort -h"
+    tags: [disk, size]
+  - id: df
+    cmd: "df -h"
+    say: "Free and used space per mounted filesystem, in human units."
+    ex:
+      - "df -h .     just the fs you are on"
+      - "df -i       inodes, when 'full' lies"
+    tags: [disk]
+  - id: chmod
+    cmd: "chmod 755 <file>  or  chmod u+x <file>"
+    say: "Set permissions. 7=rwx 5=r-x 4=r-- for user, group, other."
+    ex:
+      - "chmod 644 <file>   rw-r--r--"
+      - "chmod -R g+w dir/  group write, recursive"
+    tags: [permissions]
+  - id: chown
+    cmd: "chown -R <user>:<group> dir/"
+    say: "Change owner and group, recursively. Usually needs sudo."
+    ex:
+      - "chown <user> <file>   owner only"
+      - "chown :<group> <file> group only"
+    tags: [permissions]
+  - id: symlink
+    cmd: "ln -s <target> <linkname>"
+    say: "Make a symbolic link. Target first, link second, like cp."
+    ex:
+      - "ln -sfn /opt/app-2.1 /opt/app   repoint"
+      - "readlink -f <linkname>   where it goes"
+    tags: [links]
+  - id: tar-create
+    cmd: "tar czf out.tar.gz dir/"
+    say: "Create a gzipped tarball: c=create z=gzip f=file name follows."
+    ex:
+      - "tar cJf out.tar.xz dir/   xz, smaller"
+      - "tar tzf out.tar.gz        list contents"
+    tags: [archive]
+  - id: tar-extract
+    cmd: "tar xzf out.tar.gz -C dest/"
+    say: "Extract a gzipped tarball into dest/. GNU tar autodetects compression with xf."
+    ex:
+      - "tar xf anything.tar.*"
+    tags: [archive]
+  - id: rsync
+    cmd: "rsync -avh --progress src/ dest/"
+    say: "Copy only what changed. Trailing slash on src/ means copy its contents, not the dir."
+    ex:
+      - "rsync -avh src/ <host>:/backup/src/"
+      - "-n  dry run first, --delete mirrors"
+    tags: [copy, sync, remote]
+  - id: rm-rf
+    cmd: "rm -rf <dir>"
+    say: "Delete a dir and everything in it, no prompt, no trash. Read it twice first."
+    ex:
+      - "rm -ri <dir>   ask about each file"
+    tags: [delete, danger]
+  - id: mkdir-p
+    cmd: "mkdir -p a/b/c"
+    say: "Make nested dirs in one go; no error if they already exist."
+    tags: [dirs]
+  - id: stat
+    cmd: "stat <file>"
+    say: "Size, perms, owner, inode, and access/modify/change times for a file."
+    ex:
+      - "file <file>   guess what kind of file it is"
+    tags: [info]

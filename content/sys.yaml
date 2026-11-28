@@ -1,0 +1,85 @@
+id: sys
+title: System
+order: 110
+entries:
+  - id: systemctl-status
+    cmd: "systemctl status <service>"
+    say: "Is it running, since when, main PID, and the last few log lines."
+    ex:
+      - "systemctl is-active <service>"
+    tags: [systemd, services]
+  - id: systemctl-control
+    cmd: "sudo systemctl restart <service>"
+    say: "Restart a service. Also start, stop, and reload if the unit supports it."
+    ex:
+      - "sudo systemctl enable --now <service>"
+      - "sudo systemctl daemon-reload   after edits"
+    tags: [systemd, services]
+  - id: failed-units
+    cmd: "systemctl --failed"
+    say: "List units that failed. First stop when something feels off after boot."
+    ex:
+      - "systemctl list-timers   scheduled units"
+    tags: [systemd, debug]
+  - id: journal-unit
+    cmd: "journalctl -u <service> -f"
+    say: "Follow one service's logs live. Drop -f to page through history."
+    ex:
+      - "--since '1 hour ago'"
+      - "-n 100   last 100 lines"
+    tags: [logs, systemd]
+  - id: journal-errors
+    cmd: "journalctl -b -p err"
+    say: "Errors and worse since the current boot. -b -1 for the previous boot."
+    tags: [logs, debug]
+  - id: uname
+    cmd: "uname -a"
+    say: "Kernel name, version, and architecture."
+    ex:
+      - "cat /etc/os-release   which distro"
+      - "hostnamectl   host, OS, kernel together"
+    tags: [info]
+  - id: free
+    cmd: "free -h"
+    say: "Memory and swap use. Look at 'available', not 'free'; cache is fine."
+    tags: [memory, info]
+  - id: uptime
+    cmd: "uptime"
+    say: "How long since boot, users, and 1/5/15 minute load averages."
+    ex:
+      - "Load near CPU count = busy; nproc tells"
+    tags: [info, load]
+  - id: dmesg
+    cmd: "sudo dmesg -T | tail -n 30"
+    say: "Recent kernel messages with readable times: disks, USB, OOM kills."
+    ex:
+      - "sudo dmesg -w   follow live"
+    tags: [kernel, logs]
+  - id: crontab
+    cmd: "crontab -e"
+    say: "Edit your scheduled jobs. Fields: minute hour day month weekday command."
+    ex:
+      - "*/5 * * * * /usr/local/bin/backup"
+      - "0 3 * * 1   3am every Monday"
+      - "crontab -l   list current jobs"
+    tags: [cron, schedule]
+  - id: lsblk
+    cmd: "lsblk -f"
+    say: "Block devices as a tree with filesystems, labels, and mount points."
+    ex:
+      - "findmnt   what is mounted where"
+    tags: [disk, info]
+  - id: who
+    cmd: "w"
+    say: "Who is logged in, from where, and what they are running."
+    ex:
+      - "last -n 10   recent logins"
+      - "id   your uid, gid, and groups"
+    tags: [users]
+  - id: reboot
+    cmd: "sudo systemctl reboot"
+    say: "Reboot now. Check w first; other people may be using the box."
+    ex:
+      - "sudo shutdown -r +5   in five minutes"
+      - "sudo shutdown -c   cancel it"
+    tags: [power, danger]

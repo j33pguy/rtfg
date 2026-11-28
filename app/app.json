@@ -1,0 +1,16 @@
+{
+  "package_id": "com.j33pguy.rtfg",
+  "edition": "202601",
+  "name": "RTFG",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Download the latest command pack from the public RTFG repo on GitHub.",
+      "whitelist": ["https://raw.githubusercontent.com"]
+    }
+  ],
+  "supported_languages": ["en"]
+}

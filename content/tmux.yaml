@@ -1,0 +1,72 @@
+id: tmux
+title: tmux
+order: 80
+entries:
+  - id: new-session
+    cmd: "tmux new -s <name>"
+    say: "Start a named session. Every key below starts with the prefix, Ctrl-b."
+    tags: [sessions]
+  - id: attach
+    cmd: "tmux ls  /  tmux attach -t <name>"
+    say: "List sessions, then reattach to one. tmux a alone grabs the most recent."
+    tags: [sessions]
+  - id: detach
+    cmd: "Ctrl-b d"
+    say: "Detach and leave everything running. Come back later with tmux attach."
+    tags: [sessions, keys]
+  - id: split
+    cmd: "Ctrl-b %  /  Ctrl-b \""
+    say: "Split the pane side by side (%) or top and bottom (\")."
+    tags: [panes, keys]
+  - id: pane-move
+    cmd: "Ctrl-b <arrow>"
+    say: "Move to the pane in that direction. Ctrl-b o cycles through panes."
+    ex:
+      - "Ctrl-b q   flash pane numbers"
+    tags: [panes, keys]
+  - id: zoom
+    cmd: "Ctrl-b z"
+    say: "Zoom the current pane to full window; press again to unzoom."
+    tags: [panes, keys]
+  - id: resize
+    cmd: "Ctrl-b Ctrl-<arrow>"
+    say: "Resize the pane one cell at a time. Alt-<arrow> after the prefix moves by 5."
+    tags: [panes, keys]
+  - id: kill-pane
+    cmd: "Ctrl-b x"
+    say: "Close the current pane after a y/n prompt. Ctrl-b & does the whole window."
+    tags: [panes, keys]
+  - id: windows
+    cmd: "Ctrl-b c  /  n  /  p  /  0-9"
+    say: "New window, next, previous, or jump by number."
+    ex:
+      - "Ctrl-b w   pick from a list"
+      - "Ctrl-b ,   rename the window"
+    tags: [windows, keys]
+  - id: session-tree
+    cmd: "Ctrl-b s"
+    say: "Interactive list of sessions and windows. Arrow keys and Enter to switch."
+    ex:
+      - "Ctrl-b $   rename the session"
+    tags: [sessions, keys]
+  - id: copy-mode
+    cmd: "Ctrl-b ["
+    say: "Enter copy mode to scroll back and select. q leaves. PgUp works too."
+    ex:
+      - "vi keys: Space select, Enter copy"
+      - "emacs keys: Ctrl-Space, Alt-w"
+      - "Ctrl-b ]   paste"
+    tags: [copy, scroll, keys]
+  - id: command-prompt
+    cmd: "Ctrl-b :"
+    say: "tmux command prompt. Type any tmux command without the tmux part."
+    ex:
+      - ":setw synchronize-panes on"
+      - ":source-file ~/.tmux.conf"
+    tags: [config, keys]
+  - id: kill-session
+    cmd: "tmux kill-session -t <name>"
+    say: "End a session and every process in it. No confirmation."
+    ex:
+      - "tmux kill-server   end them all"
+    tags: [sessions, danger]

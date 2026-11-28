@@ -1,0 +1,86 @@
+id: proc
+title: Processes
+order: 40
+entries:
+  - id: ps-aux
+    cmd: "ps aux | grep '[n]ginx'"
+    say: "List all processes and filter. The [n] trick keeps grep out of its own results."
+    ex:
+      - "ps -ef --forest   show parent/child tree"
+    tags: [list, ps]
+  - id: pgrep
+    cmd: "pgrep -a <name>"
+    say: "Find PIDs by process name; -a shows the full command line too."
+    ex:
+      - "pgrep -f 'python app'  match whole cmdline"
+      - "pgrep -u <user>   by owner"
+    tags: [find, ps]
+  - id: top
+    cmd: "top"
+    say: "Live CPU and memory per process. P sorts by CPU, M by memory, q quits."
+    ex:
+      - "htop   friendlier, if installed"
+      - "top -p <pid>   watch one process"
+    tags: [monitor]
+  - id: kill
+    cmd: "kill <pid>"
+    say: "Ask a process to exit (SIGTERM). Lets it clean up. Try this before -9."
+    ex:
+      - "kill -9 <pid>   SIGKILL, no cleanup"
+      - "kill -HUP <pid>  many daemons reload"
+      - "kill -l   list signal names"
+    tags: [signal, kill]
+  - id: pkill
+    cmd: "pkill -f '<pattern>'"
+    say: "Signal every process whose command line matches. Check with pgrep -af first."
+    ex:
+      - "pgrep -af 'node server'"
+      - "pkill -f 'node server'"
+    tags: [signal, kill]
+  - id: job-control
+    cmd: "Ctrl-z  then  bg / fg / jobs"
+    say: "Suspend the foreground job, resume it in background or foreground, list jobs."
+    ex:
+      - "fg %2   bring job 2 back"
+      - "cmd &   start in the background"
+    tags: [jobs, keys]
+  - id: nohup
+    cmd: "nohup cmd > out.log 2>&1 &"
+    say: "Run something that survives logging out. Output goes to out.log."
+    ex:
+      - "disown -h %1   detach a running job"
+      - "Or just use tmux"
+    tags: [jobs, background]
+  - id: lsof-port
+    cmd: "lsof -i :8080"
+    say: "Who is holding port 8080. Add sudo to see other users' processes."
+    ex:
+      - "lsof -p <pid>   files a process has open"
+      - "lsof <file>     who has this file open"
+    tags: [ports, files]
+  - id: watch
+    cmd: "watch -n 2 'ss -tn | wc -l'"
+    say: "Rerun a command every 2 seconds, full screen. -d highlights changes."
+    tags: [monitor, repeat]
+  - id: timeout
+    cmd: "timeout 10s <cmd>"
+    say: "Kill the command if it runs longer than 10 seconds. Exit code 124 if it did."
+    ex:
+      - "timeout -s KILL 1m <cmd>"
+    tags: [limit]
+  - id: time
+    cmd: "time <cmd>"
+    say: "How long a command took: real (wall clock), user and sys (CPU)."
+    tags: [measure]
+  - id: nice
+    cmd: "nice -n 19 <cmd>"
+    say: "Run at lowest CPU priority so it does not hog the box."
+    ex:
+      - "renice -n 10 -p <pid>   change a running one"
+    tags: [priority]
+  - id: strace
+    cmd: "strace -f -p <pid>"
+    say: "Watch the system calls a process makes. Linux only, usually needs sudo."
+    ex:
+      - "strace -e trace=openat <cmd>"
+    tags: [debug]
